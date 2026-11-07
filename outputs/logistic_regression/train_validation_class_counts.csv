@@ -1,0 +1,3 @@
+subset,originated_n,denied_n,total_n,denial_rate
+training,1991783,170480,2162263,0.07884332294452617
+validation,497946,42620,540566,0.07884328648120674

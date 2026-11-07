@@ -1,0 +1,13 @@
+{
+    "random_state": 2026,
+    "train_size": 0.8,
+    "validation_size": 0.2,
+    "stratified_by": "action_taken",
+    "total_applications": 2702829,
+    "training_applications": 2162263,
+    "validation_applications": 540566,
+    "target_definition": {
+        "0": "Historically originated",
+        "1": "Historically denied"
+    }
+}
