@@ -17,10 +17,7 @@ manifest = pd.read_parquet("data/partitions/partition_manifest_v1.parquet")
 development_ids = manifest.loc[manifest["partition"] == "development","case_id"]
 df_development = df.loc[df["case_id"].isin(development_ids)].copy()
 
-action = pd.to_numeric(
-    df_development["action_taken"],
-    errors="coerce"
-)
+action = pd.to_numeric(df_development["action_taken"],errors="coerce")
 
 assert action.isin([1, 3]).all(), (
     "Development partition must contain only "
@@ -49,10 +46,7 @@ assignments = pd.DataFrame({
 
 assignments["subset"] = "validation"
 
-assignments.loc[
-    assignments["case_id"].isin(train_ids),
-    "subset"
-] = "training"
+assignments.loc[assignments["case_id"].isin(train_ids),"subset"] = "training"
 
 df_development["action_taken"].value_counts()  
 
