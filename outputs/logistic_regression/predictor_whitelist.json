@@ -1,0 +1,28 @@
+{
+    "version": "1.0",
+    "numeric_features": [
+        "loan_to_value_ratio",
+        "loan_term"
+    ],
+    "categorical_features": [
+        "debt_to_income_ratio",
+        "total_units",
+        "interest_only_payment",
+        "negative_amortization",
+        "balloon_payment"
+    ],
+    "all_features": [
+        "loan_to_value_ratio",
+        "loan_term",
+        "debt_to_income_ratio",
+        "total_units",
+        "interest_only_payment",
+        "negative_amortization",
+        "balloon_payment"
+    ],
+    "target": "historical_denied",
+    "target_definition": {
+        "0": "Originated",
+        "1": "Denied"
+    }
+}
