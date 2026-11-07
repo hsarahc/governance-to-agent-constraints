@@ -1,7 +1,6 @@
 
 import pandas as pd
 import numpy as np
-import warnings
 import json
 import joblib
 import sklearn
@@ -12,7 +11,7 @@ from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder,RobustScaler,FunctionTransformer
 from sklearn.linear_model import LogisticRegression
-from sklearn.exceptions import ConvergenceWarning
+from sklearn.metrics import recall_score, confusion_matrix
 
 
 OUTPUT_DIR = Path("outputs/logistic_regression")
@@ -137,7 +136,7 @@ model = Pipeline(
     steps=[
         ("preprocessing", preprocessor),
         ("classifier", LogisticRegression(
-            penalty="l2",
+            l1_ratio=0,
             C=1.0,
             solver="lbfgs",
             max_iter=1000,
@@ -147,3 +146,112 @@ model = Pipeline(
     ]
 )
 
+
+X_train = train_df[FEATURES].copy()
+X_val = validation_df[FEATURES].copy()
+
+# Binary target: 1 = denied, 0 = originated
+y_train = (train_df["action_taken"].astype(int) == 3).astype(int)
+y_val = (validation_df["action_taken"].astype(int) == 3).astype(int)
+
+print("Training observations:", len(X_train))
+print("Training denial rate:", round(y_train.mean() * 100, 2), "%")
+
+
+model.fit(X_train, y_train)
+
+denial_probabilities = model.predict_proba(X_val)[:, 1]
+predicted_denied = (denial_probabilities >= DECISION_THRESHOLD).astype(int)
+
+validation_predictions = pd.DataFrame({
+    "case_id": validation_df["case_id"].to_numpy(),
+    "historical_denied": y_val.to_numpy(),
+    "predicted_denied": predicted_denied,
+    "predicted_denial_probability": denial_probabilities,
+    "model_version": "logreg_v1.0"
+})
+
+print(validation_predictions.head())
+
+
+print("Historical validation labels:")
+print(y_val.value_counts().sort_index())
+
+print("\nPredicted validation labels:")
+print(
+    pd.Series(predicted_denied)
+    .value_counts()
+    .sort_index()
+)
+
+print("\nPredicted denial rate:")
+print(round(predicted_denied.mean() * 100, 2), "%")
+
+
+probability_summary = pd.Series(
+    denial_probabilities
+).describe(
+    percentiles=[0.01, 0.05, 0.25, 0.50, 0.75, 0.95, 0.99]
+)
+
+print(probability_summary)
+
+
+classifier = model.named_steps["classifier"]
+
+print("Iterations used:", classifier.n_iter_)
+print("Maximum iterations:", classifier.max_iter)
+
+
+denial_recall = recall_score(
+    y_val,
+    predicted_denied,
+    pos_label=1,
+    zero_division=0
+)
+
+cm = confusion_matrix(y_val, predicted_denied,labels=[0, 1])
+
+print("Denial recall:", round(denial_recall, 4))
+print("\nConfusion matrix:")
+print(cm)
+
+coefficients = classifier.coef_[0]
+
+print("Number of model coefficients:", len(coefficients))
+print("All coefficients finite:", np.isfinite(coefficients).all())
+print("Maximum absolute coefficient:", np.max(np.abs(coefficients)))
+
+assert np.isfinite(coefficients).all()
+
+
+joblib.dump(model, OUTPUT_DIR / "logistic_regression_pipeline_v1.joblib")
+
+validation_predictions.to_parquet(OUTPUT_DIR / "logreg_validation_predictions_v1.parquet",index=False)
+
+diagnostics = {
+    "model_version": "logreg_v1.0",
+    "random_state": SEED,
+    "decision_threshold": DECISION_THRESHOLD,
+    "training_observations": int(len(X_train)),
+    "validation_observations": int(len(X_val)),
+    "training_denial_rate": float(y_train.mean()),
+    "validation_denial_rate": float(y_val.mean()),
+    "predicted_denial_rate": float(predicted_denied.mean()),
+    "denial_recall": float(denial_recall),
+    "solver": "lbfgs",
+    "regularization": "l2",
+    "C": 1.0,
+    "max_iter": 1000,
+    "iterations_used": classifier.n_iter_.tolist(),
+    "sklearn_version": sklearn.__version__,
+    "pandas_version": pd.__version__,
+    "numpy_version": np.__version__
+}
+
+with open(
+    OUTPUT_DIR / "logreg_validation_diagnostics_v1.json",
+    "w",
+    encoding="utf-8"
+) as f:
+    json.dump(diagnostics, f, indent=4)
