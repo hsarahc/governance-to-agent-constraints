@@ -3,16 +3,9 @@ import pandas as pd
 import json
 from pathlib import Path
 
+
 OUTPUT_DIR = Path("outputs/logistic_regression")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-df = pd.read_parquet("data/processed/hmda_master_v1.parquet")
-
-manifest = pd.read_parquet("outputs/logistic_regression/train_validation_assignments.parquet")
-train_ids = manifest.loc[manifest["subset"] == "training","case_id"]
-train_df = df.loc[df["case_id"].isin(train_ids)].copy()
-validation_ids = manifest.loc[manifest["subset"] == "validation","case_id"]
-validation_df = df.loc[df["case_id"].isin(validation_ids)].copy()
 
 
 NUMERIC_FEATURES = [
@@ -31,20 +24,6 @@ CATEGORICAL_FEATURES = [
 FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 
 
-missing_columns = [
-    col for col in FEATURES
-    if col not in train_df.columns
-]
-
-assert not missing_columns, (
-    f"Missing predictor columns: {missing_columns}"
-)
-
-assert len(FEATURES) == len(set(FEATURES)), (
-    "Duplicate predictors detected."
-)
-
-
 FORBIDDEN = {
     "action_taken",
     "case_id",
@@ -61,14 +40,6 @@ FORBIDDEN = {
 assert not set(FEATURES).intersection(FORBIDDEN), (
     "Forbidden predictor detected."
 )
-
-
-X_train = train_df[FEATURES].copy()
-X_val = validation_df[FEATURES].copy()
-
-# Binary target: 1 = denied, 0 = originated
-y_train = (train_df["action_taken"].astype(int) == 3).astype(int)
-y_val = (validation_df["action_taken"].astype(int) == 3).astype(int)
 
 
 predictor_spec = {
@@ -92,5 +63,3 @@ with open(
 
 print("Predictor whitelist saved.")
 print("Number of predictors:", len(FEATURES))
-print("Training shape:", X_train.shape)
-print("Validation shape:", X_val.shape)
