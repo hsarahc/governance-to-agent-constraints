@@ -1,0 +1,24 @@
+{
+    "version": "1.0",
+    "numeric_features": [
+        "loan_to_value_ratio",
+        "loan_term"
+    ],
+    "categorical_features": [
+        "debt_to_income_ratio",
+        "total_units",
+        "interest_only_payment",
+        "negative_amortization",
+        "balloon_payment"
+    ],
+    "numeric_conversion": "pd.to_numeric(errors='coerce')",
+    "numeric_imputation": "training_median",
+    "missingness_indicators": true,
+    "numeric_scaling": "RobustScaler",
+    "categorical_missing": "MISSING",
+    "categorical_exempt": "preserved",
+    "categorical_encoding": "OneHotEncoder",
+    "unknown_categories": "ignore",
+    "extreme_cltv_values": "retained_without_capping",
+    "fitting_scope": "training_only"
+}

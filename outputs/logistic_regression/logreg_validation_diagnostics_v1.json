@@ -1,0 +1,21 @@
+{
+    "model_version": "logreg_v1.0",
+    "random_state": 2026,
+    "decision_threshold": 0.5,
+    "training_observations": 2162263,
+    "validation_observations": 540566,
+    "training_denial_rate": 0.07884332294452617,
+    "validation_denial_rate": 0.07884328648120674,
+    "predicted_denial_rate": 0.03462666908388615,
+    "denial_recall": 0.330830595964336,
+    "solver": "lbfgs",
+    "regularization": "l2",
+    "C": 1.0,
+    "max_iter": 1000,
+    "iterations_used": [
+        142
+    ],
+    "sklearn_version": "1.9.1",
+    "pandas_version": "3.1.1",
+    "numpy_version": "2.5.4"
+}
