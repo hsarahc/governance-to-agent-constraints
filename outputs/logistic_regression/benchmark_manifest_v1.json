@@ -1,0 +1,30 @@
+{
+    "benchmark_id": "logreg_v1.0",
+    "status": "frozen",
+    "frozen_at_utc": "2026-11-08T20:47:02.349995+00:00",
+    "purpose": "Historical mortgage origination/denial prediction benchmark",
+    "training_partition": "development_training",
+    "validation_partition": "development_validation",
+    "target": {
+        "0": "historically originated",
+        "1": "historically denied"
+    },
+    "predictors": [
+        "loan_to_value_ratio",
+        "loan_term",
+        "debt_to_income_ratio",
+        "total_units",
+        "interest_only_payment",
+        "negative_amortization",
+        "balloon_payment"
+    ],
+    "classifier": "LogisticRegression",
+    "decision_threshold": 0.5,
+    "random_state": 42,
+    "training_observations": 2162263,
+    "validation_observations": 540566,
+    "model_file": "logistic_regression_pipeline_v1.joblib",
+    "model_sha256": "4ba7a4db98fc6f7f25e7db23bdad444c0d4e0d601b218c72152f0067eab9c82b",
+    "validation_predictions_file": "logreg_validation_predictions_v1.parquet",
+    "validation_predictions_sha256": "87162f588792293e12f91b66cf392e7a24430e6ab93f96b37549ecbb3b45cc76"
+}

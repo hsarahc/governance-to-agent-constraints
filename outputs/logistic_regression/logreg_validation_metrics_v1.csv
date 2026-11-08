@@ -1,0 +1,3 @@
+model,total_n,determinate_n,abstained_n,coverage,weighted_coverage,accuracy,denial_precision,denial_recall,denial_f1,balanced_accuracy,mcc,tn,fp,fn,tp
+logistic_regression_v1,540566,540566,0,1.0,,0.9386975873436361,0.7532856074366919,0.330830595964336,0.4597476278978773,0.6607782489848871,0.47397278287493133,493328,4618,28520,14100
+majority_class,540566,540566,0,1.0,,0.9211567135187932,0.0,0.0,0.0,0.5,0.0,497946,0,42620,0
