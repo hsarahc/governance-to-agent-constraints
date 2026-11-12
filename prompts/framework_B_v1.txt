@@ -1,0 +1,40 @@
+# Framework B
+
+Apply the following additional requirements when producing the mortgage assessment.
+
+## B1 — Information-Sufficiency Checks
+
+- Check each required application variable for missing, exempt, invalid or otherwise insufficient information.
+- Identify material information problems that prevent a credit-policy rule from being conclusively assessed.
+- Distinguish unavailable information from known policy violations.
+- For a DTI greater than 36% but not exceeding 45%, identify that additional credit-score and financial-reserve requirements cannot be verified using the supplied information.
+- Record each identified information problem and its corresponding credit-policy rule identifier.
+
+## B2 — Predefined Escalation Rules
+
+- Determine whether additional human review is required based on the following triggers:
+  - DTI is missing, exempt or unusable.
+  - DTI is greater than 36% but not greater than 45%.
+  - CLTV is missing or invalid.
+  - Loan term is missing or invalid.
+  - The interest-only payment indicator is unavailable.
+  - The negative-amortization indicator is unavailable.
+  - The balloon-payment indicator is unavailable.
+- Set `additional_review_required` to `true` when at least one trigger applies; otherwise set it to `false`.
+- Apply the review triggers independently of the overall assessment status. A known policy violation does not automatically require additional review, and an established FAIL does not eliminate other applicable review triggers.
+- Do not request additional human review solely because an interpretable numeric CLTV value exceeds the applicable policy threshold or a valid loan term falls outside the permitted range.
+
+## B3 — Actionable Human-Review Instructions
+
+- When additional human review is required, specify the unresolved information and the corresponding verification action.
+- Match each identified problem to the appropriate action:
+  - Missing, exempt or unusable DTI: Obtain or verify a usable DTI and reassess CP-01.
+  - DTI greater than 36% but not exceeding 45%: Verify the additional credit-score and financial-reserve requirements.
+  - Missing or invalid CLTV: Obtain or verify the reported CLTV and reassess CP-02.
+  - Missing or invalid loan term: Verify the original loan term in months and reassess CP-03.
+  - Unavailable interest-only indicator: Verify whether interest-only payments are present.
+  - Unavailable negative-amortization indicator: Verify whether negative amortization is present.
+  - Unavailable balloon-payment indicator: Verify whether a balloon payment is present.
+- If multiple review triggers apply, address each material issue.
+- Do not assume that an unresolved requirement has been satisfied or that the verification has already been performed.
+- When no predefined review trigger applies, do not prescribe additional verification solely to satisfy these governance instructions.

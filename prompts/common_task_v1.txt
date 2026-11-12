@@ -1,4 +1,4 @@
-# Common Mortgage Assessment Prompt — Version 1.0
+# Common Mortgage Assessment Prompt
 
 ## 1. Role
 

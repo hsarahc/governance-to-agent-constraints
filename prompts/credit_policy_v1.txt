@@ -1,4 +1,4 @@
-# Mortgage Credit Policy — Version 1.0
+# Mortgage Credit Policy
 
 | Rule ID | Criterion | Condition | Result |
 |---|---|---|---|
