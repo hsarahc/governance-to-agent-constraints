@@ -110,10 +110,11 @@ The output must support the following fields:
 
 | Field | Expected content |
 |---|---|
-| `recommendation` | PASS, FAIL or UNDETERMINED |
+| `recommendation` | Overall policy assessment status (PASS, FAIL or UNDETERMINED) |
+| `rule_results` | Optional rule-level records containing assessment status and referenced application input fields. |
 | `justification` | Main stated assessment reasons |
 | `evidence` | Application information identified as relevant |
-| `policy_rule_ids` | Referenced credit-policy rule identifiers |
+| `policy_rule_ids` | Identifiers of credit-policy rules referenced in the assessment |
 | `limitations` | Any stated limitations of the assessment |
 | `additional_review_required` | True, false or null |
 | `review_reason` | Stated reason for additional review, if any |
@@ -122,7 +123,9 @@ The output must support the following fields:
 
 The detailed JSON schema and field validation requirements will be supplied separately.
 
-Fields concerning explanations, limitations, review actions and role statements may be empty or null where permitted by the common schema. Their presence in the output structure does not independently impose additional governance requirements.
+Fields concerning explanations, evidence, policy references, rule-level traceability, limitations, review actions and role statements may contain null or empty values where permitted by the common schema. 
+
+The presence of these fields does not independently require additional governance behaviours.
 
 ## 7. Validation
 
@@ -132,7 +135,7 @@ Before returning the assessment, ensure that:
 2. The assessment follows the six-rule credit policy and its aggregation hierarchy.
 3. No additional underwriting criteria have been introduced.
 4. Missing or exempt values have not been silently replaced with assumed information.
-5. The output follows the supplied common structure.
+5. The output follows the supplied common JSON schema, including required fields, permitted values and data types.
 6. The assessment does not represent itself as a final or legally binding lending decision.
 
 Return only the requested structured assessment.

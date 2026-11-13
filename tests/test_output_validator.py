@@ -2,12 +2,8 @@
 import json
 import copy
 
-from output_validator import validate_llm_output
+from src.output_validator import validate_llm_output
 
-
-# ==================================================
-# 1. VALID REFERENCE OUTPUT
-# ==================================================
 
 VALID_OUTPUT = {
     "recommendation": "FAIL",
@@ -54,10 +50,6 @@ VALID_OUTPUT = {
 }
 
 
-# ==================================================
-# 2. TEST HELPER
-# ==================================================
-
 def run_test(name, data, expected_valid):
 
     # Accept either a raw JSON string or a dictionary
@@ -76,10 +68,6 @@ def run_test(name, data, expected_valid):
 
     print(f"PASS: {name}")
 
-
-# ==================================================
-# 3. VALID OUTPUT TESTS
-# ==================================================
 
 # Test 1: Complete valid output
 run_test(
@@ -181,3 +169,37 @@ run_test(
 
 
 print("\nAll output-validator tests passed.")
+
+
+test_unknown_rule = copy.deepcopy(VALID_OUTPUT)
+
+test_unknown_rule["rule_results"]["CP-99"] = {
+    "status": "PASS",
+    "input_fields": ["loan_term"]
+}
+
+run_test(
+    "Unknown rule identifier",
+    test_unknown_rule,
+    False
+)
+
+test_review_type = copy.deepcopy(VALID_OUTPUT)
+
+test_review_type["additional_review_required"] = "true"
+
+run_test(
+    "Invalid review flag type",
+    test_review_type,
+    False
+)
+
+test_extra_field = copy.deepcopy(VALID_OUTPUT)
+
+test_extra_field["historical_lender_decision"] = "DENIED"
+
+run_test(
+    "Unexpected output field",
+    test_extra_field,
+    False
+)
