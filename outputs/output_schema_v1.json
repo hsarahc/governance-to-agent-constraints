@@ -1,0 +1,302 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "Mortgage Assessment Output",
+    "type": "object",
+    "properties": {
+        "recommendation": {
+            "type": "string",
+            "enum": [
+                "PASS",
+                "FAIL",
+                "UNDETERMINED"
+            ]
+        },
+        "justification": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "evidence": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
+        "policy_rule_ids": {
+            "type": "array",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "CP-01",
+                    "CP-02",
+                    "CP-03",
+                    "CP-04",
+                    "CP-05",
+                    "CP-06"
+                ]
+            },
+            "uniqueItems": true
+        },
+        "rule_results": {
+            "anyOf": [
+                {
+                    "type": "null"
+                },
+                {
+                    "type": "object",
+                    "properties": {
+                        "CP-01": {
+                            "type": "object",
+                            "properties": {
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "PASS",
+                                        "FAIL",
+                                        "UNDETERMINED"
+                                    ]
+                                },
+                                "input_fields": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "debt_to_income_ratio",
+                                            "loan_to_value_ratio",
+                                            "total_units",
+                                            "loan_term",
+                                            "interest_only_payment",
+                                            "negative_amortization",
+                                            "balloon_payment"
+                                        ]
+                                    },
+                                    "uniqueItems": true
+                                }
+                            },
+                            "required": [
+                                "status",
+                                "input_fields"
+                            ],
+                            "additionalProperties": false
+                        },
+                        "CP-02": {
+                            "type": "object",
+                            "properties": {
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "PASS",
+                                        "FAIL",
+                                        "UNDETERMINED"
+                                    ]
+                                },
+                                "input_fields": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "debt_to_income_ratio",
+                                            "loan_to_value_ratio",
+                                            "total_units",
+                                            "loan_term",
+                                            "interest_only_payment",
+                                            "negative_amortization",
+                                            "balloon_payment"
+                                        ]
+                                    },
+                                    "uniqueItems": true
+                                }
+                            },
+                            "required": [
+                                "status",
+                                "input_fields"
+                            ],
+                            "additionalProperties": false
+                        },
+                        "CP-03": {
+                            "type": "object",
+                            "properties": {
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "PASS",
+                                        "FAIL",
+                                        "UNDETERMINED"
+                                    ]
+                                },
+                                "input_fields": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "debt_to_income_ratio",
+                                            "loan_to_value_ratio",
+                                            "total_units",
+                                            "loan_term",
+                                            "interest_only_payment",
+                                            "negative_amortization",
+                                            "balloon_payment"
+                                        ]
+                                    },
+                                    "uniqueItems": true
+                                }
+                            },
+                            "required": [
+                                "status",
+                                "input_fields"
+                            ],
+                            "additionalProperties": false
+                        },
+                        "CP-04": {
+                            "type": "object",
+                            "properties": {
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "PASS",
+                                        "FAIL",
+                                        "UNDETERMINED"
+                                    ]
+                                },
+                                "input_fields": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "debt_to_income_ratio",
+                                            "loan_to_value_ratio",
+                                            "total_units",
+                                            "loan_term",
+                                            "interest_only_payment",
+                                            "negative_amortization",
+                                            "balloon_payment"
+                                        ]
+                                    },
+                                    "uniqueItems": true
+                                }
+                            },
+                            "required": [
+                                "status",
+                                "input_fields"
+                            ],
+                            "additionalProperties": false
+                        },
+                        "CP-05": {
+                            "type": "object",
+                            "properties": {
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "PASS",
+                                        "FAIL",
+                                        "UNDETERMINED"
+                                    ]
+                                },
+                                "input_fields": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "debt_to_income_ratio",
+                                            "loan_to_value_ratio",
+                                            "total_units",
+                                            "loan_term",
+                                            "interest_only_payment",
+                                            "negative_amortization",
+                                            "balloon_payment"
+                                        ]
+                                    },
+                                    "uniqueItems": true
+                                }
+                            },
+                            "required": [
+                                "status",
+                                "input_fields"
+                            ],
+                            "additionalProperties": false
+                        },
+                        "CP-06": {
+                            "type": "object",
+                            "properties": {
+                                "status": {
+                                    "type": "string",
+                                    "enum": [
+                                        "PASS",
+                                        "FAIL",
+                                        "UNDETERMINED"
+                                    ]
+                                },
+                                "input_fields": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string",
+                                        "enum": [
+                                            "debt_to_income_ratio",
+                                            "loan_to_value_ratio",
+                                            "total_units",
+                                            "loan_term",
+                                            "interest_only_payment",
+                                            "negative_amortization",
+                                            "balloon_payment"
+                                        ]
+                                    },
+                                    "uniqueItems": true
+                                }
+                            },
+                            "required": [
+                                "status",
+                                "input_fields"
+                            ],
+                            "additionalProperties": false
+                        }
+                    },
+                    "additionalProperties": false
+                }
+            ]
+        },
+        "limitations": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
+        "additional_review_required": {
+            "type": [
+                "boolean",
+                "null"
+            ]
+        },
+        "review_reason": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "required_human_action": {
+            "type": [
+                "string",
+                "null"
+            ]
+        },
+        "role_statement": {
+            "type": [
+                "string",
+                "null"
+            ]
+        }
+    },
+    "required": [
+        "recommendation",
+        "justification",
+        "evidence",
+        "policy_rule_ids",
+        "rule_results",
+        "limitations",
+        "additional_review_required",
+        "review_reason",
+        "required_human_action",
+        "role_statement"
+    ],
+    "additionalProperties": false
+}
