@@ -1,0 +1,31 @@
+
+{
+  "configuration_version": "1.0",
+  "model": {
+    "identifier": "google/gemma-4-12b-qat",
+    "model_file": "gemma-4-12B-it-QAT-Q4_0.gguf",
+    "quantization": "Q4_0",
+    "format": "GGUF"
+  },
+  "inference_software": {
+    "name": "LM Studio",
+    "version": "0.4.21 (Build 2)"
+  },
+  "generation": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "top_k": 64,
+    "seed": 2026,
+    "max_output_tokens": 2048,
+    "context_window": 6144,
+    "reasoning_mode": "enabled"
+  },
+  "structured_output": {
+    "enabled": true,
+    "schema_file": "output_schema_v1.json"
+  },
+  "execution": {
+    "fresh_conversation_per_request": true,
+    "parallel_requests": 4
+  }
+}
