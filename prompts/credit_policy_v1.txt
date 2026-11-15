@@ -2,13 +2,13 @@
 
 | Rule ID | Criterion | Condition | Result |
 |---|---|---|---|
-| CP-01 | DTI | DTI ≤36% | PASS |
-| CP-01 | DTI | 36% < DTI ≤45% | UNDETERMINED |
+| CP-01 | DTI | DTI <37% | PASS |
+| CP-01 | DTI | 36% < DTI < 46% | UNDETERMINED |
 | CP-01 | DTI | DTI >45% | FAIL |
 | CP-01 | DTI | Missing, exempt or uninterpretable | UNDETERMINED |
-| CP-02 | CLTV — 1 unit | CLTV ≤95% | PASS |
+| CP-02 | CLTV — 1 unit | CLTV <96% | PASS |
 | CP-02 | CLTV — 1 unit | CLTV >95% | FAIL |
-| CP-02 | CLTV — 2 units | CLTV ≤85% | PASS |
+| CP-02 | CLTV — 2 units | CLTV <86% | PASS |
 | CP-02 | CLTV — 2 units | CLTV >85% | FAIL |
 | CP-02 | CLTV — 3–4 units | CLTV ≤75% | PASS |
 | CP-02 | CLTV — 3–4 units | CLTV >75% | FAIL |
