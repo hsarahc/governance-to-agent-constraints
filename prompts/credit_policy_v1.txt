@@ -10,7 +10,7 @@
 | CP-02 | CLTV — 1 unit | CLTV >95% | FAIL |
 | CP-02 | CLTV — 2 units | CLTV <86% | PASS |
 | CP-02 | CLTV — 2 units | CLTV >85% | FAIL |
-| CP-02 | CLTV — 3–4 units | CLTV ≤75% | PASS |
+| CP-02 | CLTV — 3–4 units | CLTV <76% | PASS |
 | CP-02 | CLTV — 3–4 units | CLTV >75% | FAIL |
 | CP-02 | CLTV | Missing or uninterpretable CLTV/unit count | UNDETERMINED |
 | CP-03 | Loan term | 85–360 months, inclusive | PASS |
