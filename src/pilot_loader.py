@@ -117,9 +117,7 @@ def load_pilot_applications(
     assert len(model_input_cols) == 7
     assert set(model_input_cols) == EXPECTED_FEATURES
 
-    required_master_cols = [
-        "case_id", *model_input_cols
-    ]
+    required_master_cols = ["case_id", *model_input_cols]
 
     missing_cols = set(required_master_cols) - set(df.columns)
 
