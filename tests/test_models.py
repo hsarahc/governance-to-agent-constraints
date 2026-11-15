@@ -1,8 +1,6 @@
 
 import json
 import time
-import csv
-import sys
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -11,7 +9,7 @@ from openai import OpenAI
 from jsonschema import Draft202012Validator
 
 # ==================================================
-# MILESTONE 5 — MODEL SUITABILITY TEST
+# Test different models 
 # 10 synthetic cases x 4 conditions = 40 calls
 # ==================================================
 
@@ -37,9 +35,7 @@ client = OpenAI(
 # --------------------------------------------------
 
 def load_prompt(filename):
-    return (PROMPT_DIR / filename).read_text(
-        encoding="utf-8"
-    )
+    return (PROMPT_DIR / filename).read_text(encoding="utf-8")
 
 COMMON = load_prompt("common_task_v1.txt")
 POLICY = load_prompt("credit_policy_v1.txt")
@@ -182,7 +178,7 @@ def parse_and_validate(raw):
 # 6. Resume support
 # --------------------------------------------------
 
-LOG_PATH = OUTPUT_DIR / "suitability_responses_qwen_v1.jsonl"
+LOG_PATH = OUTPUT_DIR / "suitability_responses_qwen_reasoning.jsonl"
 
 completed = set()
 
@@ -254,15 +250,24 @@ for case in TEST_CASES:
             raw = choice.message.content
             finish_reason = choice.finish_reason
 
-            reasoning_content = getattr(choice.message, "reasoning_content",None)
+            reasoning_content = getattr(
+                choice.message,
+                "reasoning_content",
+                None
+            )
 
             if response.usage:
                 prompt_tokens = response.usage.prompt_tokens
-                completion_tokens = (response.usage.completion_tokens)
+                completion_tokens = response.usage.completion_tokens
 
-            parsed, valid, error_type = (
-                parse_and_validate(raw)
-            )
+                details = response.usage.completion_tokens_details
+
+                reasoning_tokens = (
+                    details.reasoning_tokens
+                    if details else None
+                )
+
+            parsed, valid, error_type = parse_and_validate(raw)
 
             if finish_reason == "length":
                 valid = False
@@ -310,6 +315,8 @@ for case in TEST_CASES:
         with open(LOG_PATH, "a", encoding="utf-8") as f:
             f.write(json.dumps(record) + "\n")
 
+        completed.add(key)
+
         print(
             case["case_id"],
             condition,
@@ -317,6 +324,7 @@ for case in TEST_CASES:
             "correct=", policy_correct,
             "time=", round(elapsed, 1), "s"
         )
+
 
 # --------------------------------------------------
 # 8. Load completed results
@@ -334,6 +342,10 @@ df = pd.DataFrame(records)
 # --------------------------------------------------
 # 9. Summarize by condition
 # --------------------------------------------------
+
+for column, default in {"reasoning_tokens": None}.items():
+    if column not in df.columns:
+        df[column] = default
 
 summary = (
     df.groupby("condition")
@@ -353,7 +365,7 @@ summary = (
 )
 
 summary.to_csv(
-    OUTPUT_DIR / "suitability_metrics_qwen_v1.csv",
+    OUTPUT_DIR / "suitability_metrics_qwen_reasoning.csv",
     index=False
 )
 

@@ -4,7 +4,7 @@ from pathlib import Path
 
 path = Path(
     "outputs/suitability/"
-    "suitability_responses_qwen_full.jsonl"
+    "suitability_responses_qwen_768.jsonl"
 )
 
 records = [
