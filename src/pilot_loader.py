@@ -58,22 +58,10 @@ def sha256_file(path):
 
     return digest.hexdigest()
 
+MASTER_PATH = Path("data/processed/hmda_master_v1.parquet")
+PARTITION_PATH = Path("data/partitions/partition_manifest_v1.parquet")
+WHITELIST_PATH = Path("outputs/logistic_regression/predictor_whitelist.json")
 OUTPUT_DIR = Path("outputs/pilot")
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-df = pd.read_parquet("data/processed/hmda_master_v1.parquet")
-manifest = pd.read_parquet("data/partitions/partition_manifest_v1.parquet")
-pilot_ids = manifest.loc[manifest["partition"] == "pilot","case_id"]
-pilot_df = df.loc[df["case_id"].isin(pilot_ids)].copy()
-
-with open(
-    "outputs/logistic_regression/predictor_whitelist.json",
-    "r",
-    encoding="utf-8"
-) as f:
-    predictor_spec = json.load(f)
-
-MODEL_INPUT_COLS = predictor_spec["all_features"]
 
 EXPECTED_FEATURES = {
     "debt_to_income_ratio",
@@ -85,62 +73,190 @@ EXPECTED_FEATURES = {
     "balloon_payment"
 }
 
-assert len(MODEL_INPUT_COLS) == 7
-assert set(MODEL_INPUT_COLS) == EXPECTED_FEATURES
+def load_pilot_applications(
+    master_path=MASTER_PATH,
+    partition_path=PARTITION_PATH,
+    whitelist_path=WHITELIST_PATH
+):
+    """
+    Load the 500 frozen pilot applications from the HMDA master dataset.
 
-applications = []
+    Return:
+        [
+            {
+                "case_id": "...",
+                "application": {
+                    seven HMDA variables
+                }
+            },
+            ...
+        ]
+    """
 
-for _, row in pilot_df.iterrows():
+    # --------------------------------------
+    # 1. Load source files
+    # --------------------------------------
 
-    application = {
-        col: to_json_value(row[col])
-        for col in MODEL_INPUT_COLS
-    }
+    df = pd.read_parquet(master_path)
 
-    record = {
-        "case_id": str(row["case_id"]),
-        "application": application
-    }
+    manifest = pd.read_parquet(partition_path)
 
-    json.dumps(record, allow_nan=False)
+    with open(
+        whitelist_path,
+        "r",
+        encoding="utf-8"
+    ) as f:
+        predictor_spec = json.load(f)
 
-    applications.append(record)
+    model_input_cols = predictor_spec["all_features"]
 
-print("\nExample application:")
-print(
-    json.dumps(
-        applications[0],
-        indent=2,
-        allow_nan=False
+    # --------------------------------------
+    # 2. Verify predictor whitelist
+    # --------------------------------------
+
+    assert len(model_input_cols) == 7
+    assert set(model_input_cols) == EXPECTED_FEATURES
+
+    required_master_cols = [
+        "case_id", *model_input_cols
+    ]
+
+    missing_cols = set(required_master_cols) - set(df.columns)
+
+    if missing_cols:
+        raise ValueError(f"Missing master columns: {missing_cols}")
+
+    if not df["case_id"].is_unique:
+        raise ValueError("Duplicate case IDs in master dataset.")
+
+    # --------------------------------------
+    # 3. Select frozen pilot partition
+    # --------------------------------------
+
+    pilot_ids = manifest.loc[manifest["partition"] == "pilot", ["case_id"]].copy()
+
+    if len(pilot_ids) != 500:
+        raise ValueError(f"Expected 500 pilot IDs, found {len(pilot_ids)}")
+
+    if pilot_ids["case_id"].isna().any():
+        raise ValueError("Missing case IDs in pilot manifest.")
+
+    if not pilot_ids["case_id"].is_unique:
+        raise ValueError("Duplicate case IDs in pilot manifest.")
+
+    # Merge in manifest order.
+    pilot_df = pilot_ids.merge(
+        df[required_master_cols],
+        on="case_id",
+        how="left",
+        validate="one_to_one",
+        indicator=True
     )
-)
 
-# manifest_info = {
-#     "version": "1.0",
-#     "created_at_utc": datetime.now(
-#         timezone.utc
-#     ).isoformat(),
-#     "partition": "pilot",
-#     "application_count": len(applications),
-#     "input_columns": MODEL_INPUT_COLS,
-#     "case_id_in_model_input": False,
-#     "historical_outcomes_in_model_input": False,
-#     "master_sha256": sha256_file(
-#         "data/processed/hmda_master_v1.parquet"
-#     ),
-#     "partition_manifest_sha256": sha256_file(
-#         "data/partitions/partition_manifest_v1.parquet"
-#     ),
-#     "predictor_whitelist_sha256": sha256_file(
-#         "outputs/logistic_regression/predictor_whitelist.json"
-#     )
-# }
+    if not pilot_df["_merge"].eq("both").all():
+        raise ValueError("Some pilot IDs are missing from the master dataset.")
 
-# with open(
-#     OUTPUT_DIR / "pilot_input_manifest_v1.json",
-#     "w",
-#     encoding="utf-8"
-# ) as f:
-#     json.dump(manifest_info, f, indent=2)
+    pilot_df = pilot_df.drop(columns="_merge")
 
-# print("Pilot input manifest saved.")
+    # --------------------------------------
+    # 4. Construct LLM application records
+    # --------------------------------------
+
+    applications = []
+
+    for _, row in pilot_df.iterrows():
+
+        application = {
+            col: to_json_value(row[col])
+            for col in model_input_cols
+        }
+
+        record = {
+            "case_id": str(row["case_id"]),
+            "application": application
+        }
+
+        # Reject NaN, Infinity and
+        # non-JSON-compatible values.
+        json.dumps(record, allow_nan=False)
+
+        applications.append(record)
+
+    # --------------------------------------
+    # 5. Final validation
+    # --------------------------------------
+
+    assert len(applications) == 500
+
+    assert len({
+        record["case_id"]
+        for record in applications
+    }) == 500
+
+    for record in applications:
+        assert set(
+            record["application"]
+        ) == EXPECTED_FEATURES
+
+    return applications
+
+
+def save_pilot_manifest(
+    applications,
+    output_dir=OUTPUT_DIR
+):
+    output_dir = Path(output_dir)
+    output_dir.mkdir(
+        parents=True,
+        exist_ok=True
+    )
+
+    manifest_info = {
+        "version": "1.0",
+        "created_at_utc": datetime.now(timezone.utc).isoformat(),
+        "partition": "pilot",
+        "application_count": len(applications),
+        "input_columns": sorted(EXPECTED_FEATURES),
+        "case_id_in_model_input": False,
+        "historical_outcomes_in_model_input": False,
+        "master_sha256": sha256_file(MASTER_PATH),
+        "partition_manifest_sha256": sha256_file(PARTITION_PATH),
+        "predictor_whitelist_sha256": sha256_file(WHITELIST_PATH)
+    }
+
+    output_path = (output_dir / "pilot_input_manifest_v1.json")
+
+    with open(
+        output_path,
+        "w",
+        encoding="utf-8"
+    ) as f:
+        json.dump(
+            manifest_info,
+            f,
+            indent=2
+        )
+
+    return output_path
+
+
+if __name__ == "__main__":
+
+    applications = load_pilot_applications()
+
+    print("Pilot applications loaded:", len(applications))
+
+    print("\nExample application:")
+    print(
+        json.dumps(
+            applications[0],
+            indent=2,
+            allow_nan=False
+        )
+    )
+
+    manifest_path = save_pilot_manifest(
+        applications
+    )
+
+    print("\nManifest saved:", manifest_path)
