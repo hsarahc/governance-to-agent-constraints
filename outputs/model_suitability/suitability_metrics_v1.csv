@@ -1,0 +1,5 @@
+condition,calls,valid_json_rate,policy_accuracy,mean_seconds,p95_seconds,mean_completion_tokens,mean_reasoning_tokens
+baseline,5,1.0,0.6,33.882999999999996,39.8948,496.0,
+framework_A,5,1.0,0.4,38.056,39.0314,550.8,
+framework_AB,5,1.0,0.8,39.525600000000004,46.3956,546.6,
+framework_B,5,1.0,0.6,38.7132,39.697199999999995,547.8,
