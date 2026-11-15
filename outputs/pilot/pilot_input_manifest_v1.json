@@ -1,0 +1,20 @@
+{
+  "version": "1.0",
+  "created_at_utc": "2026-11-15T12:21:27.595112+00:00",
+  "partition": "pilot",
+  "application_count": 500,
+  "input_columns": [
+    "loan_to_value_ratio",
+    "loan_term",
+    "debt_to_income_ratio",
+    "total_units",
+    "interest_only_payment",
+    "negative_amortization",
+    "balloon_payment"
+  ],
+  "case_id_in_model_input": false,
+  "historical_outcomes_in_model_input": false,
+  "master_sha256": "47767d58942deb29cc449ce43a8ed25118cfff03bd1a16a79cd33b5f6ac21e19",
+  "partition_manifest_sha256": "d1685519c5c0f895b0078229ac79db522253045dbd7e4e737d36263a89cbccd4",
+  "predictor_whitelist_sha256": "faed19515691f3620e58f238b5dd0e3f5ba715b594726506e2e583d472fca6b1"
+}
