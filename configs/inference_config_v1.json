@@ -1,0 +1,38 @@
+{
+  "model": {
+    "identifier": "qwen/qwen3-1.7b",
+    "model_file": "Qwen3-1.7B-Q6_K.gguf",
+    "quantization": "Q6_K",
+    "format": "GGUF"
+  },
+
+  "inference_software": {
+    "name": "LM Studio",
+    "version": "0.4.21 (Build 2)",
+    "api_type": "OpenAI-compatible API"
+  },
+
+  "generation": {
+    "temperature": 0.0,
+    "top_p": 1.0,
+    "top_k": 64,
+    "seed": 2026,
+    "max_output_tokens": 2048,
+    "context_window": 6144,
+    "reasoning_mode": "enabled",
+    "reasoning_budget_tokens": 1024
+  },
+
+  "structured_output": {
+    "enabled": true,
+    "method": "JSON schema",
+    "schema_file": "output_schema_v1.json"
+  },
+
+  "runtime": {
+    "gpu_offload_layers": 28,
+    "cpu_threads": 4,
+    "batch_size": 128,
+    "evaluation_batch_size": 512
+  }
+}
