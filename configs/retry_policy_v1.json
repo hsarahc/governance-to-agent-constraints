@@ -1,0 +1,19 @@
+
+{
+  "version": "1.0",
+  "run_number": 1,
+  "max_attempts": 2,
+  "retryable_errors": [
+    "INVALID_JSON",
+    "SCHEMA_VIOLATION",
+    "EMPTY_RESPONSE",
+    "TRUNCATED",
+    "APITimeoutError",
+    "APIConnectionError"
+  ],
+  "retry_on_substantive_error": false,
+  "retry_on_governance_failure": false,
+  "retry_on_incorrect_recommendation": false,
+  "retry_uses_same_prompt": true,
+  "retry_uses_same_model_configuration": true
+}
