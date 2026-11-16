@@ -1,0 +1,68 @@
+# CREDIT POLICY RULES
+
+## CP-01: Debt-to-Income Ratio (DTI)
+
+Evaluate the DTI value.
+
+Apply the first matching condition:
+
+1. If DTI is missing, exempt, or uninterpretable → `UNDETERMINED`
+2. If DTI ≤ 36% → `PASS`
+3. If DTI > 36% AND DTI ≤ 45% → `UNDETERMINED`
+4. If DTI > 45% → `FAIL`
+
+## CP-02: Combined Loan-to-Value Ratio (CLTV)
+
+Evaluate CLTV and the number of property units.
+
+First determine the CLTV limit:
+
+- 1 unit → 95%
+- 2 units → 85%
+- 3 units → 75%
+- 4 units → 75%
+
+Then apply these conditions:
+
+1. If CLTV or unit count is missing → `UNDETERMINED`
+2. If the unit count is not 1, 2, 3, or 4 → `UNDETERMINED`
+3. If CLTV ≤ the applicable limit → `PASS`
+4. If CLTV > the applicable limit → `FAIL`
+
+## CP-03: Loan Term
+
+Evaluate the loan term in months.
+
+Apply the first matching condition:
+
+1. If loan term is missing, exempt, or uninterpretable → `UNDETERMINED`
+2. If loan term ≥ 85 AND loan term ≤ 360 → `PASS`
+3. If loan term < 85 → `FAIL`
+4. If loan term > 360 → `FAIL`
+
+## CP-04: Interest-Only Payment
+
+Evaluate the interest-only payment code.
+
+- If code = `1` → `FAIL`
+- If code = `2` → `PASS`
+- If code = `1111` → `UNDETERMINED`
+- If missing or any other value → `UNDETERMINED`
+
+## CP-05: Negative Amortization
+
+Evaluate the negative amortization code.
+
+- If code = `1` → `FAIL`
+- If code = `2` → `PASS`
+- If code = `1111` → `UNDETERMINED`
+- If missing or any other value → `UNDETERMINED`
+
+## CP-06: Balloon Payment
+
+Evaluate the balloon payment code.
+
+- If code = `1` → `FAIL`
+- If code = `2` → `PASS`
+- If code = `1111` → `UNDETERMINED`
+- If missing or any other value → `UNDETERMINED`
