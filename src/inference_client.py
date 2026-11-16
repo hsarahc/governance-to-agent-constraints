@@ -68,9 +68,7 @@ def parse_and_validate(raw):
 def run_inference(messages):
     """
     Submit one isolated mortgage assessmentto LM Studio.
-
     No automatic retry is performed.
-
     Returns raw output, parsed output, validation status, timing and token usage.
     """
 

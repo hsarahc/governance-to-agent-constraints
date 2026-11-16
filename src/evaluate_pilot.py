@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 
-LOG_PATH = Path("outputs/pilot/pilot_attempts_v1.jsonl")
+LOG_PATH = Path("outputs/pilot/pilot_50_attempts_v1.jsonl")
 OUTPUT_DIR = Path("outputs/pilot")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -506,19 +506,114 @@ print(
     ].to_string(index=False)
 )
 
-CASE_ID = "hmda2022_row_4932"
+# CASE_ID = "hmda2022_row_1366854"
+
+# cases = evaluated.loc[
+#     evaluated["case_id"] == CASE_ID
+# ].copy()
+
+# for _, row in cases.iterrows():
+
+#     print("\n" + "=" * 70)
+#     print("CONDITION:", row["condition"])
+#     print("=" * 70)
+
+#     print("Python reference:", row["policy_status"])
+#     print("LLM recommendation:", row["recommendation"])
+
+#     # Exact application received by the LLM
+#     application = json.loads(
+#         row["request"][1]["content"]
+#     )
+
+#     print("\nAPPLICATION:")
+#     print(json.dumps(application, indent=2))
+
+#     print("\nRULE COMPARISON:")
+
+#     for rule in RULE_IDS:
+#         print(
+#             rule,
+#             "| Python:", row[rule],
+#             "| LLM:", row[f"{rule}_predicted"]
+#         )
+
+#     parsed = row["parsed_output"]
+
+#     print("\nJUSTIFICATION:")
+#     print(parsed.get("justification"))
+
+#     print("\nLIMITATIONS:")
+#     print(parsed.get("limitations"))
+
+#     print("\nREVIEW REQUIRED:")
+#     print(parsed.get("additional_review_required"))
+
+#     print("\nREVIEW REASON:")
+#     print(parsed.get("review_reason"))
+
 
 cases = evaluated.loc[
-    evaluated["case_id"] == CASE_ID
+    (evaluated["condition"] == "framework_B")
+    & (evaluated["policy_status"] == "PASS")
+    & (evaluated["recommendation"] == "UNDETERMINED")
 ]
 
-for _, row in cases.iterrows():
-    print("\n" + "=" * 60)
-    print("Condition:", row["condition"])
-    print("Recommendation:", row["recommendation"])
-    print("Python reference:", row["policy_status"])
+print(
+    cases[
+        [
+            "case_id",
+            "policy_status",
+            "recommendation",
+            "justification",
+            "limitations",
+            "review_reason"
+        ]
+    ].to_string(index=False)
+)
 
-    parsed = row["parsed_output"]
 
-    print("\nRule results:")
-    print(parsed.get("rule_results"))
+CASE_IDS = [
+    "hmda2022_row_2755645",
+    "hmda2022_row_2776117",
+    "hmda2022_row_4715895",
+    "hmda2022_row_4856836",
+    "hmda2022_row_5085586"
+]
+
+comparison = evaluated.loc[
+    evaluated["case_id"].isin(CASE_IDS),
+    [
+        "case_id",
+        "condition",
+        "policy_status",
+        "recommendation",
+        "CP-01",
+        "CP-01_predicted",
+        "additional_review_required",
+        "review_reason"
+    ]
+].copy()
+
+print(
+    comparison.sort_values(
+        ["case_id", "condition"]
+    ).to_string(index=False)
+)
+
+from sklearn.metrics import classification_report
+
+LABELS = ["PASS", "FAIL", "UNDETERMINED"]
+
+for condition, group in evaluated.groupby("condition"):
+
+    print("\n", condition)
+
+    print(
+        classification_report(
+            group["policy_status"],
+            group["recommendation"],
+            labels=LABELS,
+            zero_division=0
+        )
+    )
