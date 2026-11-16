@@ -16,9 +16,9 @@ from src.assessment_logger import (
 )
 from src.pilot_loader import load_pilot_applications
 
-LOG_PATH = Path("outputs/pilot/pilot_50_attempts_v1.jsonl")
+LOG_PATH = Path("outputs/pilot/pilot_50_attempts_v2.jsonl")
 CONFIG_PATH = Path("configs/retry_policy_v1.json")
-MANIFEST_PATH = Path("outputs/pilot/pilot_50_run_manifest_v1.json")
+MANIFEST_PATH = Path("outputs/pilot/pilot_50_run_manifest_v2.json")
 
 CONDITIONS = [
     "baseline",
@@ -226,7 +226,7 @@ def execute_attempt(
         inference_result=result,
         prompt_metadata={
             "prompt_version": "1.0",
-            "policy_version": "1.0",
+            "policy_version": "1.1",
             "file_hashes": hashes
         },
         configuration_id=CONFIGURATION_ID,
@@ -290,36 +290,40 @@ def select_balanced_pilot(applications):
     # Reuse saved sample if it exists
     # --------------------------------------
 
-    if SAMPLE_PATH.exists():
-        selected_ids = json.loads(SAMPLE_PATH.read_text(encoding="utf-8"))
-
-    else:
-        originated = (
-            pilot_outcomes.loc[pilot_outcomes["action_taken"] == 1]
-            .sort_values("case_id")
-            .sample(n=25, random_state=SEED)
+    if not SAMPLE_PATH.exists():
+        raise FileNotFoundError(
+            "Original 50-case sample not found. "
+            "The corrected pilot must reuse the "
+            "original selected applications."
         )
 
-        denied = (
-            pilot_outcomes.loc[pilot_outcomes["action_taken"] == 3]
-            .sort_values("case_id")
-            .sample(n=25, random_state=SEED)
-        )
+    selected_ids = json.loads(
+        SAMPLE_PATH.read_text(encoding="utf-8")
+    )
 
-        selected_ids = (
-            originated["case_id"].tolist()
-            + denied["case_id"].tolist()
-        )
+    # if SAMPLE_PATH.exists():
+    #     selected_ids = json.loads(SAMPLE_PATH.read_text(encoding="utf-8"))
 
-        SAMPLE_PATH.parent.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+    # else:
+    #     originated = (
+    #         pilot_outcomes.loc[pilot_outcomes["action_taken"] == 1]
+    #         .sort_values("case_id")
+    #         .sample(n=25, random_state=SEED)
+    #     )
 
-        SAMPLE_PATH.write_text(
-            json.dumps(selected_ids, indent=2),
-            encoding="utf-8"
-        )
+    #     denied = (
+    #         pilot_outcomes.loc[pilot_outcomes["action_taken"] == 3]
+    #         .sort_values("case_id")
+    #         .sample(n=25, random_state=SEED)
+    #     )
+
+    #     selected_ids = (
+    #         originated["case_id"].tolist()
+    #         + denied["case_id"].tolist()
+    #     )
+
+    #     SAMPLE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    #     SAMPLE_PATH.write_text(json.dumps(selected_ids, indent=2), encoding="utf-8")
 
     # --------------------------------------
     # Validate saved selection
