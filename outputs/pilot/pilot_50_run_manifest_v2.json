@@ -1,0 +1,13 @@
+{
+  "configuration_id": "qwen3_1.7b_v1",
+  "model_id": "qwen/qwen3-1.7b",
+  "file_hashes": {
+    "common_task": "46d3af311d7d0ba1247a3a71cfcaed013edbabe000871d8e570f3989bba83f39",
+    "credit_policy": "a5e24e8b3e57a5248f56a56ff3cc80e2d41e98c1126768ee31f788c43b8b803a",
+    "framework_A": "a771b35302a37ea560e62f5dcbe7beff3a62f0cfe3a864a760db9a585ddd8f72",
+    "framework_B": "73e8da279334c3f2b700e7f2e874bf2751462e4ba122755ad095c7ed1fb70656",
+    "output_schema": "1c0e5cee384190a6fbafcad5e4e381bf5fb54f5e2da79dc15ad5299b34aff89b",
+    "retry_policy": "53ac2e1ca16e96eb3221438a79afd10ae1215103199b3553f63b47d08c973e67"
+  },
+  "sample_sha256": "27d875280511fbd08f093825ab41f28cf9babd065ea6faa9ddd4b3fdeb82e82f"
+}
