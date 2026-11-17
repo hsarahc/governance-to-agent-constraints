@@ -1,17 +1,25 @@
-
 import json
 from pathlib import Path
 import pandas as pd
 
-LOG_PATH = Path("outputs/pilot/pilot_50_attempts_v2.jsonl")
-OUTPUT_DIR = Path("outputs/pilot/policy_evaluation")
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+# ==================================================
+# 1. CONFIGURATION
+# ==================================================
+
+PILOT_DIR = Path("outputs/pilot")
+PILOT_DIR.mkdir(parents=True, exist_ok=True)
+
+LOG_PATH = PILOT_DIR / "pilot_50_attempts_v2.jsonl"
+RESULTS_PATH = PILOT_DIR / "pilot_50_results_v2.parquet"
 
 CONDITIONS = ["baseline", "framework_A", "framework_B", "framework_AB"]
+RULE_IDS = ["CP-01", "CP-02", "CP-03", "CP-04", "CP-05", "CP-06",]
+STATUSES = ["PASS", "FAIL", "UNDETERMINED"]
 
-# ------------------------------------------
-# 1. Load attempt-level records
-# ------------------------------------------
+
+# ==================================================
+# 2. LOAD ATTEMPT-LEVEL RECORDS
+# ==================================================
 
 with LOG_PATH.open("r", encoding="utf-8") as f:
     records = [
@@ -21,19 +29,18 @@ with LOG_PATH.open("r", encoding="utf-8") as f:
     ]
 
 attempts = pd.DataFrame(records)
-attempts = attempts.sort_values(["case_id", "condition", "run_number", "attempt_number"])
 attempt_key = ["case_id", "condition", "run_number", "attempt_number"]
+assessment_key = ["case_id", "condition", "run_number"]
 
 assert not attempts.duplicated(attempt_key).any()
 assert attempts["condition"].isin(CONDITIONS).all()
 
 print("Total recorded attempts:", len(attempts))
 
-# ------------------------------------------
-# 2. Select one result per assessment
-# ------------------------------------------
 
-assessment_key = ["case_id", "condition", "run_number"]
+# ==================================================
+# 3. SELECT ONE ATTEMPT PER ASSESSMENT
+# ==================================================
 
 attempts["success"] = (
     attempts["validation_status"].eq("SUCCESS")
@@ -42,8 +49,7 @@ attempts["success"] = (
     & attempts["finish_reason"].eq("stop")
 )
 
-# Prefer a successful attempt, otherwise retain the last unsuccessful attempt.
-attempts["success_priority"] = (attempts["success"].astype(int))
+attempts["success_priority"] = attempts["success"].astype(int)
 
 selected = (
     attempts.sort_values(assessment_key + ["success_priority", "attempt_number"])
@@ -51,14 +57,10 @@ selected = (
     .copy()
 )
 
-# ------------------------------------------
-# 3. Extract assessment fields
-# ------------------------------------------
 
-def get_field(parsed, field):
-    if isinstance(parsed, dict):
-        return parsed.get(field)
-    return None
+# ==================================================
+# 4. EXTRACT STRUCTURED OUTPUT FIELDS
+# ==================================================
 
 FIELDS = [
     "recommendation",
@@ -70,25 +72,33 @@ FIELDS = [
     "additional_review_required",
     "review_reason",
     "required_human_action",
-    "role_statement"
+    "role_statement",
 ]
 
+def get_field(parsed, field):
+    if isinstance(parsed, dict):
+        return parsed.get(field)
+    return None
+
+
 for field in FIELDS:
-    selected[field] = selected["parsed_output"].apply(lambda x, name=field: get_field(x, name))
+    selected[field] = selected["parsed_output"].apply(
+        lambda parsed, name=field: get_field(parsed, name)
+    )
 
-# Invalid outputs do not receive a recommendation.
+# Do not assign substantive recommendations to failed outputs.
 selected.loc[~selected["success"], "recommendation"] = None
+selected = selected.drop(columns=["success_priority"])
 
-# ------------------------------------------
-# 4. Check assessment coverage
-# ------------------------------------------
 
-expected_cases = 50
-expected_assessments = expected_cases * 4
+# ==================================================
+# 5. VALIDATE AND SAVE
+# ==================================================
 
-print("Unique cases:", selected["case_id"].nunique())
+assert not selected.duplicated(assessment_key).any()
+
+print("\nUnique cases:", selected["case_id"].nunique())
 print("Selected assessments:", len(selected))
-print("Expected assessments:", expected_assessments)
 
 print("\nAssessments by condition:")
 print(selected["condition"].value_counts())
@@ -96,10 +106,6 @@ print(selected["condition"].value_counts())
 print("\nTechnical success rate:")
 print(selected.groupby("condition")["success"].mean())
 
-# ------------------------------------------
-# 5. Save assessment-level dataset
-# ------------------------------------------
+selected.to_parquet(RESULTS_PATH,engine="pyarrow", index=False)
 
-selected = selected.drop(columns=["success_priority"])
-selected.to_parquet(OUTPUT_DIR / "pilot_50_results_v2.parquet",index=False)
-print("\nSaved pilot_50_results_v2.parquet")
+print("\nSaved:", RESULTS_PATH)
