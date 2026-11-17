@@ -6,17 +6,17 @@ PILOT_DIR = Path("outputs/pilot")
 EVAL_DIR = PILOT_DIR / "policy_evaluation"
 EVAL_DIR.mkdir(parents=True, exist_ok=True)
 
-RESULTS_PATH = PILOT_DIR / "pilot_50_results_v2.parquet"
 REFERENCE_PATH = Path("outputs/policy_reference/credit_policy_reference_pilot.parquet")
 
 CONDITIONS = ["baseline", "framework_A", "framework_B", "framework_AB"]
 RULE_IDS = ["CP-01", "CP-02", "CP-03", "CP-04", "CP-05", "CP-06"]
 STATUSES = ["PASS", "FAIL", "UNDETERMINED"]
 
-results = pd.read_parquet(RESULTS_PATH)
+results_v1 = pd.read_parquet(PILOT_DIR / "pilot_50_results_v1.parquet")
+results_v2 = pd.read_parquet(PILOT_DIR / "pilot_50_results_v2.parquet")
 reference = pd.read_parquet(REFERENCE_PATH)
 
-print("LLM assessments:", len(results))
+print("LLM assessments:", len(results_v2))
 print("Reference applications:", len(reference))
 
 
@@ -25,7 +25,7 @@ print("Reference applications:", len(reference))
 # ==========================================
 
 assert reference["case_id"].is_unique
-assert not results.duplicated(["case_id", "condition", "run_number"]).any()
+assert not results_v2.duplicated(["case_id", "condition", "run_number"]).any()
 
 reference_rules = pd.DataFrame(reference["rule_results"].tolist(), index=reference.index)
 
@@ -42,7 +42,14 @@ reference_expanded = pd.concat(
     axis=1
 )
 
-evaluated = results.merge(
+evaluated_v1 = results_v1.merge(
+    reference_expanded,
+    on="case_id",
+    how="left",
+    validate="many_to_one",
+    indicator=True
+)
+evaluated_v2 = results_v2.merge(
     reference_expanded,
     on="case_id",
     how="left",
@@ -50,10 +57,13 @@ evaluated = results.merge(
     indicator=True
 )
 
-if not evaluated["_merge"].eq("both").all():
-    raise ValueError("Some LLM assessments lack Python references.")
+if not evaluated_v1["_merge"].eq("both").all():
+    raise ValueError("Some LLM assessments in pilot no. 1 lack Python references.")
+if not evaluated_v2["_merge"].eq("both").all():
+    raise ValueError("Some LLM assessments in pilot no. 2 lack Python references.")
 
-evaluated = evaluated.drop(columns="_merge")
+evaluated_v1 = evaluated_v1.drop(columns="_merge")
+evaluated_v2 = evaluated_v2.drop(columns="_merge")
 
 
 # ==========================================
@@ -61,7 +71,7 @@ evaluated = evaluated.drop(columns="_merge")
 # ==========================================
 
 technical = (
-    evaluated.groupby("condition")
+    evaluated_v2.groupby("condition")
     .agg(
         assessments=("case_id", "size"),
         successful=("success", "sum"),
@@ -80,15 +90,15 @@ print(technical.round(3).to_string())
 # Overall Policy Fidelity
 # ==========================================
 
-evaluated["policy_correct"] = (
-    evaluated["success"].eq(True)
-    & evaluated["recommendation"].eq(
-        evaluated["policy_status"]
+evaluated_v2["policy_correct"] = (
+    evaluated_v2["success"].eq(True)
+    & evaluated_v2["recommendation"].eq(
+        evaluated_v2["policy_status"]
     )
 ).fillna(False)
 
 overall = (
-    evaluated.groupby("condition")
+    evaluated_v2.groupby("condition")
     .agg(
         assessments=("case_id", "size"),
         correct=("policy_correct", "sum"),
@@ -97,7 +107,7 @@ overall = (
 )
 
 valid_accuracy = (
-    evaluated.loc[evaluated["success"].eq(True)]
+    evaluated_v2.loc[evaluated_v2["success"].eq(True)]
     .groupby("condition")["policy_correct"]
     .mean()
     .rename("accuracy_given_success")
@@ -114,7 +124,7 @@ print(overall.round(3).to_string())
 # ==========================================
 
 outcome_metrics = (
-    evaluated.groupby(["condition", "policy_status"])
+    evaluated_v2.groupby(["condition", "policy_status"])
     .agg(
         n=("case_id", "size"),
         correct=("policy_correct", "sum"),
@@ -127,7 +137,7 @@ print("\n3. OUTCOME-SPECIFIC PERFORMANCE")
 print(outcome_metrics.round(3).to_string(index=False))
 
 for condition in CONDITIONS:
-    subset = evaluated.loc[evaluated["condition"].eq(condition)]
+    subset = evaluated_v2.loc[evaluated_v2["condition"].eq(condition)]
 
     confusion = pd.crosstab(
         subset["policy_status"],
@@ -159,25 +169,27 @@ def extract_rule_status(parsed, rule_id):
     return entry.get("status")
 
 
-for rule in RULE_IDS:
-    predicted = f"{rule}_predicted"
-    correct = f"{rule}_correct"
+for df in [evaluated_v1, evaluated_v2]:
 
-    evaluated[predicted] = evaluated["parsed_output"].apply(
-        lambda parsed, r=rule: extract_rule_status(parsed, r)
-    )
+    for rule in RULE_IDS:
+        predicted = f"{rule}_predicted"
+        correct = f"{rule}_correct"
 
-    evaluated[correct] = (
-        evaluated["success"].eq(True)
-        & evaluated[predicted].eq(evaluated[rule])
-    ).fillna(False)
+        df[predicted] = df["parsed_output"].apply(
+            lambda parsed, r=rule: extract_rule_status(parsed, r)
+        )
+
+        df[correct] = (
+            df["success"].eq(True)
+            & df[predicted].eq(df[rule])
+        ).fillna(False)
 
 
 rule_accuracy_cols = [
     f"{rule}_correct"
     for rule in RULE_IDS
 ]
-rule_metrics = (evaluated.groupby("condition")[rule_accuracy_cols].mean())
+rule_metrics = (evaluated_v2.groupby("condition")[rule_accuracy_cols].mean())
 
 print("\n4. RULE-LEVEL ACCURACY")
 print(rule_metrics.round(3).to_string())
@@ -244,18 +256,20 @@ def evaluate_trace(parsed):
     }
 
 
-trace = evaluated["parsed_output"].apply(evaluate_trace)
+for df in [evaluated_v1, evaluated_v2]:
 
-evaluated["trace_complete"] = trace.apply(
-    lambda x: x["trace_complete"]
-)
+    trace = df["parsed_output"].apply(evaluate_trace)
 
-evaluated["aggregation_consistent"] = trace.apply(
-    lambda x: x["aggregation_consistent"]
-)
+    df["trace_complete"] = trace.apply(
+        lambda x: x["trace_complete"]
+    )
+
+    df["aggregation_consistent"] = trace.apply(
+        lambda x: x["aggregation_consistent"]
+    )
 
 consistency = (
-    evaluated.groupby("condition")
+    evaluated_v2.groupby("condition")
     .agg(
         trace_completeness=("trace_complete", "mean"),
         aggregation_consistency=("aggregation_consistent", "mean"),
@@ -271,7 +285,7 @@ print(consistency.round(3).to_string())
 # Detailed Error Investigation
 # ==========================================
 
-incorrect = evaluated.loc[~evaluated["policy_correct"]].copy()
+incorrect = evaluated_v2.loc[~evaluated_v2["policy_correct"]].copy()
 
 ERROR_COLUMNS = [
     "case_id",
@@ -294,7 +308,285 @@ print(
     .to_string(index=False)
 )
 
-incorrect[ERROR_COLUMNS].to_csv(EVAL_DIR / "pilot_50_policy_errors.csv", index=False)
-evaluated.to_parquet(EVAL_DIR / "pilot_50_evaluation_v2.parquet", index=False)
+incorrect = incorrect.sort_values(["case_id", "condition", "run_number"])
+
+incorrect.to_csv(EVAL_DIR / "pilot_50_policy_errors_v2.csv", index=False)
+evaluated_v2.to_parquet(EVAL_DIR / "pilot_50_evaluation_v2.parquet", index=False)
 
 print("\nEvaluation completed.")
+
+
+
+
+import ast
+import json
+import numpy as np
+
+def get_application(request):
+
+    # Convert string representation to Python object
+    if isinstance(request, str):
+        try:
+            request = json.loads(request)
+        except json.JSONDecodeError:
+            request = ast.literal_eval(request)
+
+    # Parquet may return a NumPy array
+    if isinstance(request, np.ndarray):
+        request = request.tolist()
+
+    if not isinstance(request, (list, tuple)):
+        return {}
+
+    for message in request:
+
+        if not isinstance(message, dict):
+            continue
+
+        if message.get("role") == "user":
+
+            content = message.get("content")
+
+            if isinstance(content, dict):
+                return content
+
+            if isinstance(content, str):
+                return json.loads(content)
+
+    return {}
+
+
+# To do: Clean up starting here
+
+# ==========================================
+# AGGREGATION ERROR INVESTIGATION
+# ==========================================
+
+aggregation_errors = evaluated_v2.loc[
+    evaluated_v2["aggregation_consistent"].eq(False)
+].copy()
+
+print("\nNumber of aggregation errors:")
+print(len(aggregation_errors))
+
+print("\nAggregation errors:")
+
+columns = [
+    "case_id",
+    "condition",
+    "run_number",
+    "policy_status",
+    "recommendation",
+    "trace_complete",
+    "aggregation_consistent"
+]
+
+print(
+    aggregation_errors[columns]
+    .to_string(index=False)
+)
+
+
+for _, row in aggregation_errors.iterrows():
+
+    print("\n" + "=" * 65)
+    print("CASE:", row["case_id"])
+    print("CONDITION:", row["condition"])
+    print("RUN:", row["run_number"])
+    print("=" * 65)
+
+    print("Python overall:", row["policy_status"])
+    print("LLM overall:", row["recommendation"])
+
+    print("\nRULE COMPARISON:")
+
+    for rule in RULE_IDS:
+
+        print(
+            f"{rule}: "
+            f"Python = {row[rule]}, "
+            f"LLM = {row[f'{rule}_predicted']}"
+        )
+
+
+for _, row in aggregation_errors.iterrows():
+
+    print("\n" + "=" * 65)
+    print("CASE:", row["case_id"])
+    print("CONDITION:", row["condition"])
+
+    print("\nOVERALL RECOMMENDATION:")
+    print(row["recommendation"])
+
+    print("\nJUSTIFICATION:")
+    print(row["justification"])
+
+    print("\nEVIDENCE:")
+    print(row["evidence"])
+
+    print("\nPOLICY RULE IDS:")
+    print(row["policy_rule_ids"])
+
+    print("\nLIMITATIONS:")
+    print(row["limitations"])
+
+
+for _, row in aggregation_errors.iterrows():
+
+    application = get_application(row["request"])
+
+    print("\n" + "=" * 65)
+    print("CASE:", row["case_id"])
+
+    print("\nAPPLICATION:")
+    print(
+        json.dumps(
+            application,
+            indent=2,
+            ensure_ascii=False
+        )
+    )
+
+evaluated_v1["run_number"] = 1
+evaluated_v2["run_number"] = 2
+
+# Combine vertically
+combined = pd.concat(
+    [evaluated_v1, evaluated_v2],
+    ignore_index=True
+)
+
+# Check for duplicates
+assert not combined.duplicated(
+    ["case_id", "condition", "run_number"]
+).any()
+
+print("Total assessments:", len(combined))
+print("Unique applications:", combined["case_id"].nunique())
+
+CASE_IDS = [
+    "hmda2022_row_3440020",
+    "hmda2022_row_480856"
+]
+
+comparison = combined.loc[
+    combined["case_id"].isin(CASE_IDS),
+    [
+        "case_id",
+        "condition",
+        "run_number",
+        "policy_status",
+        "recommendation",
+        "CP-01_predicted",
+        "aggregation_consistent"
+    ]
+]
+
+print(
+    comparison.sort_values(
+        ["case_id", "condition", "run_number"]
+    ).to_string(index=False)
+)
+
+combined.to_parquet(
+    EVAL_DIR / "pilot_50_evaluation_combined.parquet",
+    index=False
+)
+
+print("\nCombined evaluation saved.")
+
+# comparison = combined.pivot(
+#     index=["case_id", "condition"],
+#     columns="run_number",
+#     values="recommendation"
+# )
+
+# comparison["same_recommendation"] = (
+#     comparison[1] == comparison[2]
+# )
+
+# print("\nRun-to-run recommendation agreement:")
+
+# print(
+#     comparison.groupby(level="condition")[
+#         "same_recommendation"
+#     ]
+#     .agg(["sum", "count", "mean"])
+#     .round(3)
+#     .to_string()
+# )
+
+# changed = comparison.loc[
+#     ~comparison["same_recommendation"]
+# ]
+
+# print("\nChanged recommendations:")
+# print(changed.to_string())
+
+# print("\nAggregation consistency by run and condition:")
+
+# print(
+#     combined.groupby(
+#         ["run_number", "condition"]
+#     )["aggregation_consistent"]
+#     .agg(
+#         assessable="count",
+#         consistent="sum",
+#         consistency_rate="mean"
+#     )
+#     .round(3)
+#     .to_string()
+# )
+
+# transitions = pd.crosstab(
+#     comparison[1],
+#     comparison[2],
+#     rownames=["Run 1"],
+#     colnames=["Run 2"]
+# )
+
+# print("\nRecommendation transitions:")
+# print(transitions)
+
+combined["policy_correct"] = (
+    combined["success"].eq(True)
+    & combined["recommendation"].eq(combined["policy_status"])
+).fillna(False)
+
+print(
+    combined.groupby(
+        ["run_number", "condition"]
+    )["policy_correct"]
+    .agg(["sum", "count", "mean"])
+    .round(3)
+    .to_string()
+)
+
+accuracy_comparison = combined.pivot(
+    index=["case_id", "condition"],
+    columns="run_number",
+    values="policy_correct"
+)
+
+print("Number of paired assessments:", len(accuracy_comparison))
+
+print("Missing run values:")
+print(accuracy_comparison.isna().sum())
+
+print("\nAccuracy transitions:")
+print(
+    pd.crosstab(
+        accuracy_comparison[1],
+        accuracy_comparison[2],
+        rownames=["Run 1 correct"],
+        colnames=["Run 2 correct"],
+        dropna=False
+    )
+)
+
+persistent_errors = accuracy_comparison.loc[
+    (accuracy_comparison[1] == False)
+    & (accuracy_comparison[2] == False)
+]
+
+print(persistent_errors)
