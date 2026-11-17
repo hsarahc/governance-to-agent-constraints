@@ -2,30 +2,21 @@
 import json
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-PROMPT_DIR = ROOT / "prompts"
+PROMPT_DIR = Path("prompts")
 
 
 def load_prompt(filename):
-    return (PROMPT_DIR / filename).read_text(
-        encoding="utf-8"
-    ).strip()
+    return (PROMPT_DIR / filename).read_text(encoding="utf-8").strip()
 
 def build_messages(application, condition):
 
     if condition not in CONDITIONS:
-        raise ValueError(
-            f"Unknown condition: {condition}"
-        )
+        raise ValueError(f"Unknown condition: {condition}")
 
     if set(application) != MODEL_INPUT_COLS:
-        raise ValueError(
-            "Application must contain exactly "
-            "the seven approved HMDA variables."
-        )
+        raise ValueError("Application must contain exactly the seven approved HMDA variables.")
 
     governance = CONDITIONS[condition]
-
     system_parts = [COMMON, POLICY]
 
     if governance:
@@ -40,11 +31,7 @@ def build_messages(application, condition):
         },
         {
             "role": "user",
-            "content": json.dumps(
-                application,
-                ensure_ascii=False,
-                allow_nan=False
-            )
+            "content": json.dumps(application, ensure_ascii=False, allow_nan=False)
         }
     ]
 
@@ -54,14 +41,12 @@ POLICY = load_prompt("credit_policy_v1.txt")
 FRAMEWORK_A = load_prompt("framework_A_v1.txt")
 FRAMEWORK_B = load_prompt("framework_B_v1.txt")
 
-
 CONDITIONS = {
     "baseline": "",
     "framework_A": FRAMEWORK_A,
     "framework_B": FRAMEWORK_B,
     "framework_AB": FRAMEWORK_A + "\n\n" + FRAMEWORK_B
 }
-
 
 MODEL_INPUT_COLS = {
     "debt_to_income_ratio",

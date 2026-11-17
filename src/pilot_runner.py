@@ -5,6 +5,7 @@ import hashlib
 from pathlib import Path
 from collections import Counter
 from datetime import datetime, timezone
+from numpy.strings import index
 import pandas as pd
 
 from src.prompt_builder import build_messages
@@ -20,12 +21,7 @@ LOG_PATH = Path("outputs/pilot/pilot_50_attempts_v2.jsonl")
 CONFIG_PATH = Path("configs/retry_policy_v1.json")
 MANIFEST_PATH = Path("outputs/pilot/pilot_50_run_manifest_v2.json")
 
-CONDITIONS = [
-    "baseline",
-    "framework_A",
-    "framework_B",
-    "framework_AB"
-]
+CONDITIONS = ["baseline", "framework_A", "framework_B", "framework_AB"]
 
 RUN_NUMBER = 1
 CONFIGURATION_ID = "qwen3_1.7b_v1"
@@ -91,35 +87,17 @@ def verify_run_manifest(hashes):
     }
 
     if MANIFEST_PATH.exists():
-
-        saved = json.loads(
-            MANIFEST_PATH.read_text(
-                encoding="utf-8"
-            )
-        )
+        saved = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 
         if saved != current:
-            raise RuntimeError(
-                "Run configuration or sample changed. "
-                "Cannot safely resume."
-            )
+            raise RuntimeError("Run configuration or sample changed. Cannot safely resume.")
 
     else:
-
         if LOG_PATH.exists() and LOG_PATH.stat().st_size > 0:
-            raise RuntimeError(
-                "Existing assessment log has no run manifest."
-            )
+            raise RuntimeError("Existing assessment log has no run manifest.")
 
-        MANIFEST_PATH.parent.mkdir(
-            parents=True,
-            exist_ok=True
-        )
-
-        MANIFEST_PATH.write_text(
-            json.dumps(current, indent=2),
-            encoding="utf-8"
-        )
+        MANIFEST_PATH.parent.mkdir(parents=True, exist_ok=True)
+        MANIFEST_PATH.write_text(json.dumps(current, indent=2), encoding="utf-8")
 
 
 # ------------------------------------------
@@ -141,11 +119,7 @@ def is_success(record):
 
 def is_retryable(record):
     error = record.get("error_type")
-
-    return (
-        not is_success(record)
-        and error in RETRYABLE_ERRORS
-    )
+    return (not is_success(record) and error in RETRYABLE_ERRORS)
 
 
 # ------------------------------------------
@@ -156,18 +130,11 @@ def index_attempts(records):
     index = {}
 
     for record in records:
-        key = (
-            record["case_id"],
-            record["condition"],
-            record["run_number"]
-        )
-
+        key = (record["case_id"], record["condition"], record["run_number"])
         index.setdefault(key, []).append(record)
 
     for attempts in index.values():
-        attempts.sort(
-            key=lambda r: r["attempt_number"]
-        )
+        attempts.sort(key=lambda r: r["attempt_number"])
 
     return index
 
@@ -212,13 +179,8 @@ def execute_attempt(
     attempt_number,
     hashes
 ):
-    messages = build_messages(
-        application=application,
-        condition=condition
-    )
-
+    messages = build_messages(application=application, condition=condition)
     result = run_inference(messages)
-
     attempt = make_attempt_record(
         case_id=case_id,
         condition=condition,
@@ -233,13 +195,7 @@ def execute_attempt(
         run_number=RUN_NUMBER,
         attempt_number=attempt_number
     )
-
-    # Save immediately after inference.
-    append_attempt(
-        attempt,
-        log_path=LOG_PATH
-    )
-
+    append_attempt(attempt, log_path=LOG_PATH)
     return attempt
 
 
@@ -256,35 +212,21 @@ MASTER_PATH = Path("data/processed/hmda_master_v1.parquet")
 def select_balanced_pilot(applications):
     """
     Select 25 historically originated and 25 historically denied applications.
-
     The selection is saved and reused on subsequent runs.
     """
 
     master = pd.read_parquet(MASTER_PATH, columns=["case_id", "action_taken"])
-
-    pilot_ids = {
-        record["case_id"]
-        for record in applications
-    }
+    pilot_ids = {record["case_id"] for record in applications}
 
     pilot_outcomes = master.loc[master["case_id"].isin(pilot_ids), ["case_id", "action_taken"]].copy()
 
     if len(pilot_outcomes) != 500:
-        raise ValueError(
-            "Expected 500 pilot outcome records."
-        )
+        raise ValueError("Expected 500 pilot outcome records.")
 
     if not pilot_outcomes["case_id"].is_unique:
-        raise ValueError(
-            "Duplicate case IDs in master."
-        )
+        raise ValueError("Duplicate case IDs in master.")
 
-    pilot_outcomes["action_taken"] = (
-        pd.to_numeric(
-            pilot_outcomes["action_taken"],
-            errors="raise"
-        )
-    )
+    pilot_outcomes["action_taken"] = (pd.to_numeric(pilot_outcomes["action_taken"], errors="raise"))
 
     # --------------------------------------
     # Reuse saved sample if it exists
@@ -292,14 +234,10 @@ def select_balanced_pilot(applications):
 
     if not SAMPLE_PATH.exists():
         raise FileNotFoundError(
-            "Original 50-case sample not found. "
-            "The corrected pilot must reuse the "
-            "original selected applications."
+            "Original 50-case sample not found. The corrected pilot must reuse the original selected applications."
         )
 
-    selected_ids = json.loads(
-        SAMPLE_PATH.read_text(encoding="utf-8")
-    )
+    selected_ids = json.loads(SAMPLE_PATH.read_text(encoding="utf-8"))
 
     # if SAMPLE_PATH.exists():
     #     selected_ids = json.loads(SAMPLE_PATH.read_text(encoding="utf-8"))
@@ -330,14 +268,10 @@ def select_balanced_pilot(applications):
     # --------------------------------------
 
     if len(selected_ids) != 50:
-        raise ValueError(
-            "Saved sample must contain 50 IDs."
-        )
+        raise ValueError("Saved sample must contain 50 IDs.")
 
     if len(set(selected_ids)) != 50:
-        raise ValueError(
-            "Duplicate IDs in saved sample."
-        )
+        raise ValueError("Duplicate IDs in saved sample.")
 
     if not set(selected_ids).issubset(pilot_ids):
         raise ValueError(
@@ -374,11 +308,9 @@ def select_balanced_pilot(applications):
 def run_pilot():
 
     applications = load_pilot_applications()
-
     assert len(applications) == 500
 
     applications = select_balanced_pilot(applications)
-
     assert len(applications) == 50
 
     print("Balanced pilot applications selected:", len(applications))
@@ -396,27 +328,17 @@ def run_pilot():
     unresolved = 0
     new_attempts = 0
 
-    # Process each application under all conditions.
     for application_record in applications:
-
         case_id = application_record["case_id"]
         application = application_record["application"]
 
         print("\nApplication:", case_id)
 
         for condition in CONDITIONS:
-
-            key = (
-                case_id,
-                condition,
-                RUN_NUMBER
-            )
+            key = (case_id, condition, RUN_NUMBER)
 
             previous = attempt_index.get(key, [])
-
-            attempt_number = next_attempt_number(
-                previous
-            )
+            attempt_number = next_attempt_number(previous)
 
             if attempt_number is None:
                 if any(is_success(r) for r in previous):
@@ -426,7 +348,6 @@ def run_pilot():
                 continue
 
             while attempt_number is not None:
-
                 print(
                     f"Running {case_id} | "
                     f"{condition} | "
@@ -442,28 +363,17 @@ def run_pilot():
                 )
 
                 new_attempts += 1
-
-                attempt_index.setdefault(
-                    key, []
-                ).append(attempt)
+                attempt_index.setdefault(key, []).append(attempt)
 
                 print(
-                    "Status:",
-                    attempt["validation_status"],
-                    "| Error:",
-                    attempt["error_type"],
-                    "| Seconds:",
-                    attempt["elapsed_seconds"]
+                    "Status:", attempt["validation_status"],
+                    "| Error:", attempt["error_type"],
+                    "| Seconds:", attempt["elapsed_seconds"]
                 )
 
-                attempt_number = next_attempt_number(
-                    attempt_index[key]
-                )
+                attempt_number = next_attempt_number(attempt_index[key])
 
-            if any(
-                is_success(r)
-                for r in attempt_index[key]
-            ):
+            if any(is_success(r) for r in attempt_index[key]):
                 completed += 1
             else:
                 unresolved += 1

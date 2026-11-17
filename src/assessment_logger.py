@@ -5,14 +5,9 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 
-DEFAULT_LOG_PATH = Path("outputs") / "pilot" / "pilot_attempts_v1.jsonl"
+DEFAULT_LOG_PATH = Path("outputs/pilot/pilot_attempts_v1.jsonl")
 
-CONDITIONS = {
-    "baseline",
-    "framework_A",
-    "framework_B",
-    "framework_AB"
-}
+CONDITIONS = ["baseline", "framework_A", "framework_B", "framework_AB"]
 
 def attempt_key(record):
     return (
@@ -77,10 +72,7 @@ def make_attempt_record(
     if not isinstance(messages, list) or len(messages) != 2:
         raise ValueError("Expected one system and one user message.")
 
-    if (
-        messages[0].get("role") != "system"
-        or messages[1].get("role") != "user"
-    ):
+    if (messages[0].get("role") != "system" or messages[1].get("role") != "user"):
         raise ValueError("Unexpected message roles.")
 
     valid = (
@@ -88,13 +80,7 @@ def make_attempt_record(
         and inference_result["error_type"] is None
         and inference_result["finish_reason"] == "stop"
     )
-
-    status = (
-        "SUCCESS"
-        if valid
-        else "TECHNICAL_FAILURE"
-    )
-
+    status = ("SUCCESS" if valid else "TECHNICAL_FAILURE")
     record = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
 
@@ -128,31 +114,20 @@ def make_attempt_record(
         "reasoning_characters": inference_result["reasoning_characters"],
         "reasoning_content": inference_result["reasoning_content"]
     }
-
     json.dumps(record, allow_nan=False)
-
     return record
 
-def append_attempt(
-    record,
-    log_path=DEFAULT_LOG_PATH
-):
+def append_attempt(record, log_path=DEFAULT_LOG_PATH):
     log_path = Path(log_path)
-
     log_path.parent.mkdir(parents=True, exist_ok=True)
 
     existing = load_attempts(log_path)
-
     key = attempt_key(record)
 
     if any(attempt_key(r) == key for r in existing):
         raise ValueError(f"Attempt already recorded: {key}")
 
-    line = json.dumps(
-        record,
-        ensure_ascii=False,
-        allow_nan=False
-    )
+    line = json.dumps(record, ensure_ascii=False, allow_nan=False)
 
     # Append the complete record immediately.
     with log_path.open("a", encoding="utf-8") as f:
