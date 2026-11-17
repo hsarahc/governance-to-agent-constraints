@@ -13,7 +13,7 @@ LOG_PATH = PILOT_DIR / "pilot_50_attempts_v2.jsonl"
 RESULTS_PATH = PILOT_DIR / "pilot_50_results_v2.parquet"
 
 CONDITIONS = ["baseline", "framework_A", "framework_B", "framework_AB"]
-RULE_IDS = ["CP-01", "CP-02", "CP-03", "CP-04", "CP-05", "CP-06",]
+RULE_IDS = ["CP-01", "CP-02", "CP-03", "CP-04", "CP-05", "CP-06"]
 STATUSES = ["PASS", "FAIL", "UNDETERMINED"]
 
 
