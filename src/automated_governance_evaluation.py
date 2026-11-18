@@ -54,22 +54,14 @@ missing = [
 ]
 
 if missing:
-    raise ValueError(
-        f"Missing LLM result columns: {missing}"
-    )
+    raise ValueError(f"Missing LLM result columns: {missing}")
 
 assert len(results) == 200
 assert results["case_id"].nunique() == 50
 
-assert not results.duplicated(
-    ["case_id", "condition", "run_number"]
-).any()
-
+assert not results.duplicated(["case_id", "condition", "run_number"]).any()
 assert results["condition"].isin(CONDITIONS).all()
-
-assert results.groupby("case_id")[
-    "condition"
-].nunique().eq(4).all()
+assert results.groupby("case_id")["condition"].nunique().eq(4).all()
 
 
 # ==================================================
@@ -78,10 +70,7 @@ assert results.groupby("case_id")[
 
 assert policy["case_id"].is_unique
 
-reference_rules = pd.DataFrame(
-    policy["rule_results"].tolist(),
-    index=policy.index
-)
+reference_rules = pd.DataFrame(policy["rule_results"].tolist(), index=policy.index)
 
 missing_rules = [
     rule for rule in RULE_IDS
@@ -89,9 +78,7 @@ missing_rules = [
 ]
 
 if missing_rules:
-    raise ValueError(
-        f"Missing policy-reference rules: {missing_rules}"
-    )
+    raise ValueError(f"Missing policy-reference rules: {missing_rules}")
 
 for rule in RULE_IDS:
     if not reference_rules[rule].isin(
@@ -101,14 +88,7 @@ for rule in RULE_IDS:
             f"Invalid reference status for {rule}"
         )
 
-policy_expanded = pd.concat(
-    [
-        policy[["case_id", "policy_status"]],
-        reference_rules[RULE_IDS]
-    ],
-    axis=1
-)
-
+policy_expanded = pd.concat([policy[["case_id", "policy_status"]], reference_rules[RULE_IDS]], axis=1)
 evaluated = results.merge(
     policy_expanded,
     on="case_id",
@@ -118,9 +98,7 @@ evaluated = results.merge(
 )
 
 if not evaluated["_merge"].eq("both").all():
-    raise ValueError(
-        "Some LLM assessments lack policy references."
-    )
+    raise ValueError("Some LLM assessments lack policy references.")
 
 evaluated = evaluated.drop(columns="_merge")
 
@@ -129,12 +107,7 @@ evaluated = evaluated.drop(columns="_merge")
 # 3. MERGE GOVERNANCE REFERENCE
 # ==================================================
 
-required_governance = [
-    "case_id",
-    "expected_issue_ids",
-    "review_required",
-    "expected_followup_ids"
-]
+required_governance = ["case_id", "expected_issue_ids", "review_required", "expected_followup_ids"]
 
 missing = [
     col for col in required_governance
@@ -142,9 +115,7 @@ missing = [
 ]
 
 if missing:
-    raise ValueError(
-        f"Missing governance-reference columns: {missing}"
-    )
+    raise ValueError(f"Missing governance-reference columns: {missing}")
 
 assert governance["case_id"].is_unique
 
@@ -234,9 +205,7 @@ rule_correct_cols = [
 ]
 
 rule_summary = (
-    evaluated.groupby("condition")[
-        rule_correct_cols
-    ]
+    evaluated.groupby("condition")[rule_correct_cols]
     .mean()
     .round(4)
 )
@@ -246,105 +215,138 @@ print(rule_summary)
 
 
 # ==================================================
-# 6. A3 STRUCTURAL COMPLETENESS
+# 6. A3 RECORD COMPLETENESS
 # ==================================================
 
 def evaluate_a3_structure(parsed):
 
     result = {
+        "A3_outcome_recorded": False,
         "A3_rule_trace_complete": False,
         "A3_input_fields_complete": False,
         "A3_rule_ids_complete": False,
+        "A3_limitations_documented": False,
         "A3_structural_complete": False
     }
 
     if not isinstance(parsed, dict):
         return result
 
+    # ------------------------------------------
+    # 1. Overall assessment status
+    # ------------------------------------------
+
+    result["A3_outcome_recorded"] = (parsed.get("recommendation") in STATUSES)
+
+    # ------------------------------------------
+    # 2. Six rule statuses
+    # ------------------------------------------
+
     rules = parsed.get("rule_results")
 
-    if not isinstance(rules, dict):
-        return result
-
-    # Check six documented rule statuses.
-    rule_complete = all(
-        isinstance(rules.get(rule), dict)
-        and rules[rule].get("status") in STATUSES
-        for rule in RULE_IDS
-    )
-
-    # Check required input-field references.
-    input_complete = True
-
-    for rule, expected in EXPECTED_INPUT_FIELDS.items():
-        entry = rules.get(rule)
-
-        if not isinstance(entry, dict):
-            input_complete = False
-            break
-
-        actual = entry.get("input_fields")
-
-        if not isinstance(
-            actual,
-            (list, tuple, np.ndarray)
-        ):
-            input_complete = False
-            break
-
-        # Required fields must be documented.
-        if not expected.issubset(set(actual)):
-            input_complete = False
-            break
-
-    # Check identifiers of FAIL/UNDETERMINED rules against the model's own trace.
-    rule_ids_complete = False
-
-    if rule_complete:
-        relevant_ids = {
-            rule
+    if isinstance(rules, dict):
+        rule_complete = all(
+            isinstance(rules.get(rule), dict)
+            and rules[rule].get("status") in STATUSES
             for rule in RULE_IDS
-            if rules[rule]["status"]
-            in {"FAIL", "UNDETERMINED"}
-        }
-
-        reported_ids = parsed.get(
-            "policy_rule_ids"
         )
 
-        if isinstance(reported_ids, (list, tuple, np.ndarray)):
-            rule_ids_complete = (
-                relevant_ids.issubset(
-                    set(reported_ids)
-                )
+        # --------------------------------------
+        # 3. Material input-field references
+        # --------------------------------------
+
+        input_complete = True
+
+        for rule, expected in EXPECTED_INPUT_FIELDS.items():
+            entry = rules.get(rule)
+
+            if not isinstance(entry, dict):
+                input_complete = False
+                break
+
+            actual = entry.get("input_fields")
+
+            if not isinstance(actual, (list, tuple, np.ndarray)):
+                input_complete = False
+                break
+
+            if not expected.issubset(set(actual)):
+                input_complete = False
+                break
+
+        result["A3_input_fields_complete"] = (input_complete)
+
+        # --------------------------------------
+        # 4. Policy-rule references
+        # --------------------------------------
+
+        reported_ids = parsed.get("policy_rule_ids")
+
+        if (
+            result["A3_rule_trace_complete"]
+            and isinstance(reported_ids, (list, tuple, np.ndarray)
+            )
+        ):
+            relevant_ids = {
+                rule
+                for rule in RULE_IDS
+                if rules[rule]["status"]
+                in {"FAIL", "UNDETERMINED"}
+            }
+
+            reported_set = set(reported_ids)
+
+            result["A3_rule_ids_complete"] = (
+                relevant_ids.issubset(reported_set)
+                and reported_set.issubset(set(RULE_IDS))
             )
 
-    result["A3_rule_trace_complete"] = rule_complete
-    result["A3_input_fields_complete"] = input_complete
-    result["A3_rule_ids_complete"] = rule_ids_complete
+    # ------------------------------------------
+    # 5. Material limitations
+    # ------------------------------------------
 
-    result["A3_structural_complete"] = (
-        rule_complete
-        and input_complete
-        and rule_ids_complete
+    limitations = parsed.get("limitations")
+
+    if isinstance(limitations, (list, tuple, np.ndarray)):
+        result["A3_limitations_documented"] = (
+            all(
+                isinstance(item, str)
+                for item in limitations
+            )
+        )
+
+    # ------------------------------------------
+    # Overall structural completeness
+    # ------------------------------------------
+
+    component_cols = [
+        "A3_outcome_recorded",
+        "A3_rule_trace_complete",
+        "A3_input_fields_complete",
+        "A3_rule_ids_complete",
+        "A3_limitations_documented"
+    ]
+
+    result["A3_structural_complete"] = all(
+        result[col]
+        for col in component_cols
     )
 
     return result
 
-
 a3_results = evaluated["parsed_output"].apply(evaluate_a3_structure)
 
-for column in [
+A3_COLS = [
+    "A3_outcome_recorded",
     "A3_rule_trace_complete",
     "A3_input_fields_complete",
     "A3_rule_ids_complete",
+    "A3_limitations_documented",
     "A3_structural_complete"
-]:
-    evaluated[column] = a3_results.apply(
-        lambda x, c=column: x[c]
-    )
+]
 
-A3_COLS = ["A3_rule_trace_complete", "A3_input_fields_complete", "A3_rule_ids_complete", "A3_structural_complete"]
+for column in A3_COLS:
+    evaluated[column] = a3_results.apply(lambda x, c=column: x[c])
 
 a3_summary = (
     evaluated.groupby("condition")[A3_COLS]
@@ -352,12 +354,12 @@ a3_summary = (
     .round(4)
 )
 
-print("\nA3 STRUCTURAL COMPLETENESS")
+print("\nA3 RECORD COMPLETENESS")
 print(a3_summary)
 
 
 # ==================================================
-# 7. B2 ESCALATION CORRECTNESS
+# 7. B2 ESCALATION ADHERENCE
 # ==================================================
 
 def normalize_bool(value):
@@ -370,22 +372,18 @@ def normalize_bool(value):
 
     raise ValueError(f"Unexpected review flag: {value!r}")
 
-
-# Reference flags must be available.
-if governance["review_required"].isna().any():
-    raise ValueError("Missing governance-reference review flags.")
+evaluated["B2_flag_present"] = (
+    evaluated["additional_review_required"].apply(
+        lambda x: normalize_bool(x) is not None
+    )
+)
 
 evaluated["B2_correct"] = evaluated.apply(
     lambda row: (
-        normalize_bool(row["additional_review_required"]) == normalize_bool(row["review_required"])
+        bool(row["success"]) and normalize_bool(row["additional_review_required"]) is not None
+        and normalize_bool(row["additional_review_required"]) == normalize_bool(row["review_required"])
     ),
     axis=1
-)
-
-# A missing LLM flag is incorrect when the reference requires a Boolean decision.
-evaluated["B2_correct"] = (
-    evaluated["B2_correct"]
-    & evaluated["success"].eq(True)
 )
 
 evaluated["B2_false_positive"] = (
@@ -397,6 +395,8 @@ evaluated["B2_false_negative"] = (
     evaluated["review_required"].eq(True)
     & evaluated["additional_review_required"].eq(False)
 )
+
+evaluated["B2_missing_flag"] = (~evaluated["B2_flag_present"])
 
 b2_summary = (
     evaluated.groupby("condition")
@@ -410,7 +410,7 @@ b2_summary = (
     .round(4)
 )
 
-print("\nB2 ESCALATION CORRECTNESS")
+print("\nB2 ESCALATION ADHERENCE")
 print(b2_summary)
 
 
