@@ -15,7 +15,7 @@ from src.assessment_logger import (
     append_attempt,
     load_attempts
 )
-from src.pilot_loader import load_pilot_applications
+from application_loader import load_pilot_applications
 
 LOG_PATH = Path("outputs/pilot/pilot_50_attempts_v2.jsonl")
 CONFIG_PATH = Path("configs/retry_policy_v1.json")

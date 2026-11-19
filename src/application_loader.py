@@ -32,7 +32,7 @@ PARTITION_CONFIG = {
         "sample_size": 50,
         "output_dir": PILOT_OUTPUT_DIR
     },
-    "final": {
+    "final_evaluation": {
         "sample_size": 1000,
         "output_dir": FINAL_OUTPUT_DIR
     }
@@ -97,7 +97,7 @@ def load_applications(
     pilot:
         Load all 500 frozen pilot applications.
 
-    final:
+    final_evaluation:
         Select 1000 applications from the final evaluation partition using a fixed seed.
 
     Returns:
@@ -267,7 +267,7 @@ def load_final_applications(
 ):
 
     return load_applications(
-        partition="final",
+        partition="final_evaluation",
         master_path=master_path,
         partition_path=partition_path,
         whitelist_path=whitelist_path,
@@ -341,7 +341,7 @@ if __name__ == "__main__":
     import argparse
 
     parser = argparse.ArgumentParser()
-    parser.add_argument("--partition", choices=["pilot", "final"], default="pilot")
+    parser.add_argument("--partition", choices=["pilot", "final_evaluation"], default="pilot")
     
     args = parser.parse_args()
     applications = load_applications(partition=args.partition)
