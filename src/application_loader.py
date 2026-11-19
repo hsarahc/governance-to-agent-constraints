@@ -33,7 +33,7 @@ PARTITION_CONFIG = {
         "output_dir": PILOT_OUTPUT_DIR
     },
     "final_evaluation": {
-        "sample_size": 1000,
+        "sample_size": None,
         "output_dir": FINAL_OUTPUT_DIR
     }
 }
@@ -170,16 +170,8 @@ def load_applications(
         selected_ids = partition_ids.copy()
 
     else:
-        if len(partition_ids) < sample_size:
-            raise ValueError(
-                f"Only {len(partition_ids)} applications " f"available; {sample_size} requested."
-            )
-
-        # Sort before sampling so results do not depend on manifest row ordering.
         selected_ids = (
             partition_ids
-            .sort_values("case_id")
-            .sample(n=sample_size, random_state=seed)
             .sort_values("case_id")
             .reset_index(drop=True)
         )
@@ -227,16 +219,21 @@ def load_applications(
     # 7. Final validation
     # --------------------------------------
 
-    if len(applications) != sample_size:
-        raise ValueError(f"Expected {sample_size} applications, " f"found {len(applications)}.")
+    expected_count = (
+    500 if partition == "pilot"
+    else len(partition_ids)
+)
 
-    case_ids = [
-        record["case_id"]
-        for record in applications
-    ]
+    if len(applications) != expected_count:
+        raise ValueError(
+            f"Expected {expected_count} applications, "
+            f"found {len(applications)}."
+        )
 
-    if len(set(case_ids)) != sample_size:
-        raise ValueError("Duplicate selected application IDs.")
+    case_ids = [r["case_id"] for r in applications]
+
+    if len(set(case_ids)) != expected_count:
+        raise ValueError("Duplicate application IDs.")
 
     for record in applications:
         if set(record["application"]) != EXPECTED_FEATURES:
