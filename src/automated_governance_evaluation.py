@@ -765,3 +765,120 @@ manual_summary.to_csv(OUTPUT_DIR / "pilot_50_manual_governance_summary_v2.csv", 
 compliance_table.to_csv(OUTPUT_DIR / "pilot_50_manual_compliance_matrix_v2.csv", encoding="utf-8-sig")
 
 print("\nManual governance summary saved.")
+
+
+# ==================================================
+# 12. PAIRED FRAMEWORK COMPARISON
+# ==================================================
+
+COMPARISONS = [
+    ("framework_A", "baseline"),
+    ("framework_B", "baseline"),
+    ("framework_AB", "baseline"),
+    ("framework_AB", "framework_A"),
+    ("framework_AB", "framework_B")
+]
+
+paired_records = []
+paired_details = []
+
+# Compare each governance indicator
+for indicator in INDICATORS:
+    score_col = f"{indicator}_manual"
+
+    # One row per application.
+    # Four columns representing the conditions.
+    wide = manual.pivot(index="case_id", columns="condition", values=score_col)
+
+    for treatment, comparator in COMPARISONS:
+
+        # Only retain applications with valid scores under both experimental conditions.
+        # This excludes NA and Unassessable observations.
+        paired = wide[[treatment, comparator]].dropna()
+        difference = (paired[treatment] - paired[comparator])
+
+        # Summarize paired differences
+        improved = int(difference.eq(1).sum())
+        unchanged = int(difference.eq(0).sum())
+        worsened = int(difference.eq(-1).sum())
+
+        n = len(paired)
+
+        paired_records.append({
+            "indicator": indicator,
+            "treatment": treatment,
+            "comparator": comparator,
+            "paired_n": n,
+            "improved": improved,
+            "unchanged": unchanged,
+            "worsened": worsened,
+            "treatment_rate": (paired[treatment].mean() if n else float("nan")),
+            "comparator_rate": (paired[comparator].mean() if n else float("nan")),
+            "mean_difference": (difference.mean() if n else float("nan"))
+        })
+
+        # Save application-level results
+        for case_id in paired.index:
+
+            paired_details.append({
+                "case_id": case_id,
+                "indicator": indicator,
+                "treatment": treatment,
+                "comparator": comparator,
+                "treatment_score": int(paired.loc[case_id, treatment]),
+                "comparator_score": int(paired.loc[case_id, comparator]),
+                "difference": int(difference.loc[case_id])
+            })
+
+
+# Create summary DataFrames
+paired_summary = pd.DataFrame(paired_records)
+paired_details = pd.DataFrame(paired_details)
+
+# Express differences as percentage points.
+paired_summary["difference_pp"] = (paired_summary["mean_difference"] * 100)
+
+# Validate paired comparisons
+assert (
+    paired_summary["improved"]
+    + paired_summary["unchanged"]
+    + paired_summary["worsened"]
+    == paired_summary["paired_n"]
+).all()
+
+assert paired_details["difference"].isin([-1, 0, 1]).all()
+
+# Display results
+print("\n" + "=" * 65)
+print("PAIRED GOVERNANCE COMPARISON")
+print("=" * 65)
+
+for treatment, comparator in COMPARISONS:
+
+    subset = paired_summary.loc[(paired_summary["treatment"] == treatment) & (paired_summary["comparator"] == comparator)]
+    print(f"\n{treatment} vs {comparator}")
+    print(
+        subset[
+            [
+                "indicator",
+                "paired_n",
+                "improved",
+                "unchanged",
+                "worsened",
+                "difference_pp"
+            ]
+        ]
+        .round(2)
+        .to_string(index=False)
+    )
+
+# Save outputs
+SUMMARY_OUTPUT = (OUTPUT_DIR / "pilot_50_manual_paired_summary_v2.csv")
+DETAIL_OUTPUT = (OUTPUT_DIR / "pilot_50_manual_paired_details_v2.csv")
+
+paired_summary.to_csv(SUMMARY_OUTPUT, index=False,encoding="utf-8-sig")
+paired_details.to_csv(DETAIL_OUTPUT, index=False,encoding="utf-8-sig")
+
+print("\nPaired comparison completed.")
+print("Summary saved:", SUMMARY_OUTPUT)
+print("Details saved:", DETAIL_OUTPUT)
