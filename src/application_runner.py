@@ -1,11 +1,8 @@
 
 import json
-import time
 import hashlib
 from pathlib import Path
-from collections import Counter
-from datetime import datetime, timezone
-from numpy.strings import index
+
 import pandas as pd
 import numpy as np
 import argparse
@@ -17,7 +14,7 @@ from src.assessment_logger import (
     append_attempt,
     load_attempts
 )
-from application_loader import load_pilot_applications, load_final_applications
+from src.application_loader import load_pilot_applications, load_final_applications
 
 SEED = 2026
 CONDITIONS = ["baseline", "framework_A", "framework_B", "framework_AB"]
@@ -56,6 +53,19 @@ PARTITION_CONFIG = {
         ),
         "originated": 500,
         "denied": 500
+    },
+    "test": {
+        "sample_path": Path(
+            "outputs/runner_test/test_2_case_ids.json"
+        ),
+        "log_path": Path(
+            "outputs/runner_test/test_2_attempts.jsonl"
+        ),
+        "manifest_path": Path(
+            "outputs/runner_test/test_2_run_manifest.json"
+        ),
+        "originated": 1,
+        "denied": 1
     }
 }
 
@@ -476,8 +486,8 @@ if __name__ == "__main__":
 
     parser.add_argument(
         "--partition",
-        choices=["pilot", "final"],
-        default="pilot"
+        choices=["pilot", "final_evaluation", "test"],
+        default="test"
     )
 
     args = parser.parse_args()

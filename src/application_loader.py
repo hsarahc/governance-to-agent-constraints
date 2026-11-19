@@ -15,8 +15,6 @@ WHITELIST_PATH = Path("outputs/logistic_regression/predictor_whitelist.json")
 PILOT_OUTPUT_DIR = Path("outputs/pilot")
 FINAL_OUTPUT_DIR = Path("outputs/final_evaluation")
 
-SEED = 2026
-
 EXPECTED_FEATURES = {
     "debt_to_income_ratio",
     "loan_to_value_ratio",
@@ -29,7 +27,7 @@ EXPECTED_FEATURES = {
 
 PARTITION_CONFIG = {
     "pilot": {
-        "sample_size": 50,
+        "sample_size": 500,
         "output_dir": PILOT_OUTPUT_DIR
     },
     "final_evaluation": {
@@ -90,18 +88,17 @@ def load_applications(
     partition="pilot",
     master_path=MASTER_PATH,
     partition_path=PARTITION_PATH,
-    whitelist_path=WHITELIST_PATH,
-    seed=SEED
+    whitelist_path=WHITELIST_PATH
 ):
     """
     pilot:
         Load all 500 frozen pilot applications.
 
     final_evaluation:
-        Select 1000 applications from the final evaluation partition using a fixed seed.
+        Load the complete final evaluation partition. Balanced sampling is performed separately by application_runner.py.
 
     Returns:
-        List of application records.
+        List of application records containing case_id and seven approved application variables.
     """
 
     if partition not in PARTITION_CONFIG:
@@ -220,9 +217,10 @@ def load_applications(
     # --------------------------------------
 
     expected_count = (
-    500 if partition == "pilot"
+    sample_size
+    if sample_size is not None
     else len(partition_ids)
-)
+    )
 
     if len(applications) != expected_count:
         raise ValueError(
@@ -259,24 +257,21 @@ def load_pilot_applications(
 def load_final_applications(
     master_path=MASTER_PATH,
     partition_path=PARTITION_PATH,
-    whitelist_path=WHITELIST_PATH,
-    seed=SEED
+    whitelist_path=WHITELIST_PATH
 ):
 
     return load_applications(
         partition="final_evaluation",
         master_path=master_path,
         partition_path=partition_path,
-        whitelist_path=whitelist_path,
-        seed=seed
+        whitelist_path=whitelist_path
     )  
 
 # Save input manifest
 def save_input_manifest(
     applications,
     partition,
-    output_dir=None,
-    seed=SEED
+    output_dir=None
 ):
     if partition not in PARTITION_CONFIG:
         raise ValueError(f"Unknown partition: {partition}")
@@ -286,11 +281,6 @@ def save_input_manifest(
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
-
-    case_ids = [
-        record["case_id"]
-        for record in applications
-    ]
 
     manifest_info = {
         "version": "1.0",

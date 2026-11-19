@@ -5,7 +5,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 
 
-DEFAULT_LOG_PATH = Path("outputs/pilot/pilot_attempts_v1.jsonl")
+DEFAULT_LOG_PATH = Path("outputs/final_evaluation/final_attempts_v1.jsonl")
 
 CONDITIONS = ["baseline", "framework_A", "framework_B", "framework_AB"]
 
@@ -117,22 +117,32 @@ def make_attempt_record(
     json.dumps(record, allow_nan=False)
     return record
 
+
 def append_attempt(record, log_path=DEFAULT_LOG_PATH):
+    """
+    Append one assessment attempt to the JSONL log.
+    Duplicate prevention is handled by the application runner's in-memory attempt index.
+    Each record is flushed and synchronized immediately for crash resilience.
+    """
+
     log_path = Path(log_path)
     log_path.parent.mkdir(parents=True, exist_ok=True)
 
-    existing = load_attempts(log_path)
-    key = attempt_key(record)
+    # Validate record identity.
+    attempt_key(record)
 
-    if any(attempt_key(r) == key for r in existing):
-        raise ValueError(f"Attempt already recorded: {key}")
-
+    # Ensure the record is JSON-compatible.
     line = json.dumps(record, ensure_ascii=False, allow_nan=False)
 
-    # Append the complete record immediately.
-    with log_path.open("a", encoding="utf-8") as f:
+    # Append and synchronize immediately.
+    with log_path.open(
+        "a",
+        encoding="utf-8"
+    ) as f:
+
         f.write(line + "\n")
         f.flush()
         os.fsync(f.fileno())
 
     return log_path
+
