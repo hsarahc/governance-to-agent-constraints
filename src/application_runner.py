@@ -26,44 +26,23 @@ CONFIG_PATH = Path("configs/retry_policy_v1.json")
 
 PARTITION_CONFIG = {
     "pilot": {
-        "sample_path": Path(
-            "outputs/pilot/pilot_50_case_ids_v1.json"
-        ),
-        "log_path": Path(
-            "outputs/pilot/pilot_50_attempts_v2.jsonl"
-        ),
-        "manifest_path": Path(
-            "outputs/pilot/pilot_50_run_manifest_v2.json"
-        ),
+        "sample_path": Path("outputs/pilot/pilot_50_case_ids_v1.json"),
+        "log_path": Path("outputs/pilot/pilot_50_attempts_v2.jsonl"),
+        "manifest_path": Path("outputs/pilot/pilot_50_run_manifest_v2.json"),
         "originated": 25,
         "denied": 25
     },
     "final_evaluation": {
-        "sample_path": Path(
-            "outputs/final_evaluation/"
-            "final_1000_case_ids_v1.json"
-        ),
-        "log_path": Path(
-            "outputs/final_evaluation/"
-            "final_1000_attempts_v1.jsonl"
-        ),
-        "manifest_path": Path(
-            "outputs/final_evaluation/"
-            "final_1000_run_manifest_v1.json"
-        ),
+        "sample_path": Path("outputs/final_evaluation/final_1000_case_ids_v1.json"),
+        "log_path": Path("outputs/final_evaluation/final_1000_attempts_v1.jsonl"),
+        "manifest_path": Path("outputs/final_evaluation/final_1000_run_manifest_v1.json"),
         "originated": 500,
         "denied": 500
     },
     "test": {
-        "sample_path": Path(
-            "outputs/runner_test/test_2_case_ids.json"
-        ),
-        "log_path": Path(
-            "outputs/runner_test/test_2_attempts.jsonl"
-        ),
-        "manifest_path": Path(
-            "outputs/runner_test/test_2_run_manifest.json"
-        ),
+        "sample_path": Path("outputs/runner_test/test_2_case_ids.json"),
+        "log_path": Path("outputs/runner_test/test_2_attempts.jsonl"),
+        "manifest_path": Path("outputs/runner_test/test_2_run_manifest.json"),
         "originated": 1,
         "denied": 1
     }
