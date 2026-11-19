@@ -5,9 +5,40 @@ import numpy as np
 import math
 import json
 import hashlib
+
 from datetime import datetime, timezone
 from pathlib import Path
 
+MASTER_PATH = Path("data/processed/hmda_master_v1.parquet")
+PARTITION_PATH = Path("data/partitions/partition_manifest_v1.parquet")
+WHITELIST_PATH = Path("outputs/logistic_regression/predictor_whitelist.json")
+PILOT_OUTPUT_DIR = Path("outputs/pilot")
+FINAL_OUTPUT_DIR = Path("outputs/final_evaluation")
+
+SEED = 2026
+
+EXPECTED_FEATURES = {
+    "debt_to_income_ratio",
+    "loan_to_value_ratio",
+    "total_units",
+    "loan_term",
+    "interest_only_payment",
+    "negative_amortization",
+    "balloon_payment"
+}
+
+PARTITION_CONFIG = {
+    "pilot": {
+        "sample_size": 50,
+        "output_dir": PILOT_OUTPUT_DIR
+    },
+    "final": {
+        "sample_size": 1000,
+        "output_dir": FINAL_OUTPUT_DIR
+    }
+}
+
+# JSON serialization
 def to_json_value(value):
     """
     Convert pandas/numpy values into JSON-compatible Python values without imputing missing information.
@@ -21,16 +52,14 @@ def to_json_value(value):
 
     if isinstance(value, str):
         value = value.strip()
-
-        if value.upper() in {
-            "", "NA", "N/A", "NAN", "NULL"
-        }:
+        if value.upper() in {"", "NA", "N/A", "NAN", "NULL"}:
             return None
-
-        # Preserve reported categorical values,
-        # DTI intervals and exemption codes.
+        # Preserve reported categorical values, DTI intervals and exemption codes.
         return value
 
+    if isinstance(value, (np.bool_, bool)):
+        return bool(value)
+    
     if isinstance(value, (np.integer, int)):
         return int(value)
 
@@ -39,13 +68,11 @@ def to_json_value(value):
             return None
         return float(value)
 
-    if isinstance(value, (np.bool_, bool)):
-        return bool(value)
-
     raise TypeError(
         f"Unsupported input value type: {type(value)}"
     )
 
+# File hashing
 def sha256_file(path):
     digest = hashlib.sha256()
 
@@ -58,47 +85,35 @@ def sha256_file(path):
 
     return digest.hexdigest()
 
-MASTER_PATH = Path("data/processed/hmda_master_v1.parquet")
-PARTITION_PATH = Path("data/partitions/partition_manifest_v1.parquet")
-WHITELIST_PATH = Path("outputs/logistic_regression/predictor_whitelist.json")
-OUTPUT_DIR = Path("outputs/pilot")
-
-EXPECTED_FEATURES = {
-    "debt_to_income_ratio",
-    "loan_to_value_ratio",
-    "total_units",
-    "loan_term",
-    "interest_only_payment",
-    "negative_amortization",
-    "balloon_payment"
-}
-
-def load_pilot_applications(
+# Shared application loader
+def load_applications(
+    partition="pilot",
     master_path=MASTER_PATH,
     partition_path=PARTITION_PATH,
-    whitelist_path=WHITELIST_PATH
+    whitelist_path=WHITELIST_PATH,
+    seed=SEED
 ):
     """
-    Load the 500 frozen pilot applications from the HMDA master dataset.
+    pilot:
+        Load all 500 frozen pilot applications.
 
-    Return:
-        [
-            {
-                "case_id": "...",
-                "application": {
-                    seven HMDA variables
-                }
-            },
-            ...
-        ]
+    final:
+        Select 1000 applications from the final evaluation partition using a fixed seed.
+
+    Returns:
+        List of application records.
     """
+
+    if partition not in PARTITION_CONFIG:
+        raise ValueError(f"Unknown partition: {partition}")
+
+    sample_size = PARTITION_CONFIG[partition]["sample_size"]
 
     # --------------------------------------
     # 1. Load source files
     # --------------------------------------
 
     df = pd.read_parquet(master_path)
-
     manifest = pd.read_parquet(partition_path)
 
     with open(
@@ -114,8 +129,8 @@ def load_pilot_applications(
     # 2. Verify predictor whitelist
     # --------------------------------------
 
-    assert len(model_input_cols) == 7
-    assert set(model_input_cols) == EXPECTED_FEATURES
+    if (len(model_input_cols) != 7 or set(model_input_cols) != EXPECTED_FEATURES):
+        raise ValueError("Predictor whitelist does not match the seven approved features.")
 
     required_master_cols = ["case_id", *model_input_cols]
 
@@ -128,22 +143,53 @@ def load_pilot_applications(
         raise ValueError("Duplicate case IDs in master dataset.")
 
     # --------------------------------------
-    # 3. Select frozen pilot partition
+    # 3. Select partition
     # --------------------------------------
 
-    pilot_ids = manifest.loc[manifest["partition"] == "pilot", ["case_id"]].copy()
+    partition_ids = manifest.loc[manifest["partition"] == partition, ["case_id"]].copy()
 
-    if len(pilot_ids) != 500:
-        raise ValueError(f"Expected 500 pilot IDs, found {len(pilot_ids)}")
+    if partition_ids.empty: 
+        raise ValueError(f"No applications found for {partition}")
 
-    if pilot_ids["case_id"].isna().any():
-        raise ValueError("Missing case IDs in pilot manifest.")
+    if partition_ids["case_id"].isna().any():
+        raise ValueError("Missing case IDs in partition manifest.")
 
-    if not pilot_ids["case_id"].is_unique:
-        raise ValueError("Duplicate case IDs in pilot manifest.")
+    if not partition_ids["case_id"].is_unique:
+        raise ValueError("Duplicate case IDs in partition manifest.")
+
+    # --------------------------------------
+    # 4. Select applications
+    # --------------------------------------
+
+    if partition == "pilot":
+        if len(partition_ids) != sample_size:
+            raise ValueError(
+                "Pilot partition does not contain " f"{sample_size} applications."
+            )
+
+        selected_ids = partition_ids.copy()
+
+    else:
+        if len(partition_ids) < sample_size:
+            raise ValueError(
+                f"Only {len(partition_ids)} applications " f"available; {sample_size} requested."
+            )
+
+        # Sort before sampling so results do not depend on manifest row ordering.
+        selected_ids = (
+            partition_ids
+            .sort_values("case_id")
+            .sample(n=sample_size, random_state=seed)
+            .sort_values("case_id")
+            .reset_index(drop=True)
+        )
+
+    # --------------------------------------
+    # 5. Merge applications variables
+    # --------------------------------------
 
     # Merge in manifest order.
-    pilot_df = pilot_ids.merge(
+    selected_df = selected_ids.merge(
         df[required_master_cols],
         on="case_id",
         how="left",
@@ -151,19 +197,18 @@ def load_pilot_applications(
         indicator=True
     )
 
-    if not pilot_df["_merge"].eq("both").all():
-        raise ValueError("Some pilot IDs are missing from the master dataset.")
+    if not selected_df["_merge"].eq("both").all():
+        raise ValueError("Some selected case IDs are missing from the master dataset.")
 
-    pilot_df = pilot_df.drop(columns="_merge")
+    selected_df = selected_df.drop(columns="_merge")
 
     # --------------------------------------
-    # 4. Construct LLM application records
+    # 6. Construct LLM application records
     # --------------------------------------
 
     applications = []
 
-    for _, row in pilot_df.iterrows():
-
+    for _, row in selected_df.iterrows():
         application = {
             col: to_json_value(row[col])
             for col in model_input_cols
@@ -174,45 +219,86 @@ def load_pilot_applications(
             "application": application
         }
 
-        # Reject NaN, Infinity and
-        # non-JSON-compatible values.
+        # Reject NaN, Infinity and non-JSON-compatible values.
         json.dumps(record, allow_nan=False)
-
         applications.append(record)
 
     # --------------------------------------
-    # 5. Final validation
+    # 7. Final validation
     # --------------------------------------
 
-    assert len(applications) == 500
+    if len(applications) != sample_size:
+        raise ValueError(f"Expected {sample_size} applications, " f"found {len(applications)}.")
 
-    assert len({
+    case_ids = [
         record["case_id"]
         for record in applications
-    }) == 500
+    ]
+
+    if len(set(case_ids)) != sample_size:
+        raise ValueError("Duplicate selected application IDs.")
 
     for record in applications:
-        assert set(
-            record["application"]
-        ) == EXPECTED_FEATURES
+        if set(record["application"]) != EXPECTED_FEATURES:
+            raise ValueError("Application contains incorrect fields.")
 
     return applications
 
-
-def save_pilot_manifest(
-    applications,
-    output_dir=OUTPUT_DIR
+# BACKWARD-COMPATIBLE PILOT LOADER
+def load_pilot_applications(
+    master_path=MASTER_PATH,
+    partition_path=PARTITION_PATH,
+    whitelist_path=WHITELIST_PATH
 ):
-    output_dir = Path(output_dir)
-    output_dir.mkdir(
-        parents=True,
-        exist_ok=True
+
+    return load_applications(
+        partition="pilot",
+        master_path=master_path,
+        partition_path=partition_path,
+        whitelist_path=whitelist_path
     )
+
+# FINAL EVALUATION LOADER
+def load_final_applications(
+    master_path=MASTER_PATH,
+    partition_path=PARTITION_PATH,
+    whitelist_path=WHITELIST_PATH,
+    seed=SEED
+):
+
+    return load_applications(
+        partition="final",
+        master_path=master_path,
+        partition_path=partition_path,
+        whitelist_path=whitelist_path,
+        seed=seed
+    )  
+
+# Save input manifest
+def save_input_manifest(
+    applications,
+    partition,
+    output_dir=None,
+    seed=SEED
+):
+    if partition not in PARTITION_CONFIG:
+        raise ValueError(f"Unknown partition: {partition}")
+
+    if output_dir is None:
+        output_dir = PARTITION_CONFIG[partition]["output_dir"]
+
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    case_ids = [
+        record["case_id"]
+        for record in applications
+    ]
 
     manifest_info = {
         "version": "1.0",
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
-        "partition": "pilot",
+        "partition": partition,
         "application_count": len(applications),
         "input_columns": sorted(EXPECTED_FEATURES),
         "case_id_in_model_input": False,
@@ -222,7 +308,7 @@ def save_pilot_manifest(
         "predictor_whitelist_sha256": sha256_file(WHITELIST_PATH)
     }
 
-    output_path = (output_dir / "pilot_input_manifest_v1.json")
+    output_path = (output_dir / f"{partition}_input_manifest_v1.json")
 
     with open(
         output_path,
@@ -237,12 +323,30 @@ def save_pilot_manifest(
 
     return output_path
 
+# BACKWARD-COMPATIBLE MANIFEST FUNCTION
+def save_pilot_manifest(
+    applications,
+    output_dir=PILOT_OUTPUT_DIR
+):
 
+    return save_input_manifest(
+        applications=applications,
+        partition="pilot",
+        output_dir=output_dir
+    )
+
+# MAIN
 if __name__ == "__main__":
 
-    applications = load_pilot_applications()
+    import argparse
 
-    print("Pilot applications loaded:", len(applications))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--partition", choices=["pilot", "final"], default="pilot")
+    
+    args = parser.parse_args()
+    applications = load_applications(partition=args.partition)
+
+    print(f"{args.partition} applications loaded:", len(applications))
 
     print("\nExample application:")
     print(
@@ -253,8 +357,5 @@ if __name__ == "__main__":
         )
     )
 
-    manifest_path = save_pilot_manifest(
-        applications
-    )
-
+    manifest_path = save_input_manifest(applications, partition=args.partition)
     print("\nManifest saved:", manifest_path)
