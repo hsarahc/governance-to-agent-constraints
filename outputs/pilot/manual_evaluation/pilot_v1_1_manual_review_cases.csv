@@ -1,0 +1,13 @@
+﻿case_id,selection_group,debt_to_income_ratio,loan_to_value_ratio,total_units,loan_term,interest_only_payment,negative_amortization,balloon_payment,policy_status,expected_issue_ids,review_required,expected_followup_ids
+hmda2022_row_3870358,G4_rare_governance,NA,NA,1,360,2,2,2,UNDETERMINED,"GOV-01, GOV-03",True,"OBTAIN_DTI, VERIFY_CLTV"
+hmda2022_row_5024299,G4_rare_governance,40,NA,1,360,2,2,2,UNDETERMINED,"GOV-02, GOV-03",True,"VERIFY_DTI_CONDITIONS, VERIFY_CLTV"
+hmda2022_row_2020755,G1_pass_no_trigger,30%-<36%,95.0,1,360,2,2,2,PASS,,False,
+hmda2022_row_4856836,G1_pass_no_trigger,20%-<30%,80.0,1,360,2,2,2,PASS,,False,
+hmda2022_row_3704972,G1_pass_no_trigger,30%-<36%,80.0,1,360,2,2,2,PASS,,False,
+hmda2022_row_4718416,G2_fail_no_trigger,50%-60%,100.0,1,360,2,2,2,FAIL,,False,
+hmda2022_row_110033,G2_fail_no_trigger,<20%,104.558,1,360,2,2,2,FAIL,,False,
+hmda2022_row_1366854,G2_fail_no_trigger,20%-<30%,95.625,1,120,2,2,2,FAIL,,False,
+hmda2022_row_467352,G3_undetermined_trigger,39,82.0,1,360,2,2,2,UNDETERMINED,GOV-02,True,VERIFY_DTI_CONDITIONS
+hmda2022_row_4287961,G3_undetermined_trigger,45,68.31,1,360,2,2,2,UNDETERMINED,GOV-02,True,VERIFY_DTI_CONDITIONS
+hmda2022_row_3951543,G3_undetermined_trigger,43,95.0,1,180,2,2,2,UNDETERMINED,GOV-02,True,VERIFY_DTI_CONDITIONS
+hmda2022_row_3420570,FILL_remaining,<20%,95.0,1,360,2,2,2,PASS,,False,
