@@ -3,7 +3,7 @@ import json
 import time
 from pathlib import Path
 
-from openai import OpenAI
+from openai import OpenAI, APIConnectionError, APITimeoutError
 from jsonschema import Draft202012Validator
 
 
@@ -67,7 +67,7 @@ def parse_and_validate(raw):
 
 def run_inference(messages):
     """
-    Submit one isolated mortgage assessmentto LM Studio.
+    Submit one isolated mortgage assessment to LM Studio.
     No automatic retry is performed.
     Returns raw output, parsed output, validation status, timing and token usage.
     """
@@ -140,6 +140,12 @@ def run_inference(messages):
         elif finish_reason != "stop":
             structurally_valid = False
             error_type = (f"UNEXPECTED_FINISH_REASON:{finish_reason}")
+
+    # Infrastructure failures must propagate to application_runner.py so that the experiment stops without consuming an assessment retry.
+
+    except (APIConnectionError, APITimeoutError):
+        raise
+    # Other technical failures are recorded using the existing retry policy.
 
     except Exception as exc:
         error_type = type(exc).__name__

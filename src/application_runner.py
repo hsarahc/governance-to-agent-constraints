@@ -1,4 +1,5 @@
 
+from openai import OpenAI, APIConnectionError, APITimeoutError
 import json
 import hashlib
 from pathlib import Path
@@ -129,6 +130,31 @@ def verify_run_manifest(hashes, config):
                 f,
                 indent=2
             )
+
+
+# ------------------------------------------
+# 3. Determine whether LLM Studio server is online
+# ------------------------------------------
+
+def check_lm_studio():
+    """
+    Check whether the local LM Studio API
+    is reachable before continuing inference.
+    """
+
+    client = OpenAI(
+        base_url="http://127.0.0.1:1234/v1",
+        api_key="lm-studio",
+        timeout=10.0,
+        max_retries=0
+    )
+
+    try:
+        client.models.list()
+        return True
+
+    except (APIConnectionError, APITimeoutError):
+        return False
 
 
 # ------------------------------------------
@@ -426,14 +452,30 @@ def run_experiment(partition="pilot"):
                     f"attempt {attempt_number}"
                 )
 
-                attempt = execute_attempt(
-                    case_id=case_id,
-                    application=application,
-                    condition=condition,
-                    attempt_number=attempt_number,
-                    hashes=hashes, 
-                    log_path=log_path
-                )
+                if not check_lm_studio():
+                    raise RuntimeError(
+                        "LM Studio is unavailable. "
+                        "Experiment stopped safely. "
+                        "Restart the server and rerun the same command to resume."
+                    )
+
+
+                try:
+                    attempt = execute_attempt(
+                        case_id=case_id,
+                        application=application,
+                        condition=condition,
+                        attempt_number=attempt_number,
+                        hashes=hashes,
+                        log_path=log_path
+                    )
+
+                except (APIConnectionError, APITimeoutError) as exc:
+                    raise RuntimeError(
+                        "LM Studio connection lost during inference. "
+                        "Experiment stopped without recording an exhausted assessment attempt. "
+                        "Restart LM Studio and rerun the same command to resume."
+                    ) from exc
 
                 new_attempts += 1
                 attempt_index.setdefault(key, []).append(attempt)
