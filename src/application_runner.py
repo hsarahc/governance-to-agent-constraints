@@ -46,6 +46,13 @@ PARTITION_CONFIG = {
         "manifest_path": Path("outputs/runner_test/test_2_run_manifest.json"),
         "originated": 1,
         "denied": 1
+    },
+        "final_extension": {
+        "sample_path": Path("outputs/final_evaluation/final_extension_200_case_ids_v1.json"),
+        "log_path": Path("outputs/final_evaluation/final_extension_200_attempts_v1.jsonl"),
+        "manifest_path": Path("outputs/final_evaluation/final_extension_200_run_manifest_v1.json"),
+        "originated": 100,
+        "denied": 100
     }
 }
 
@@ -109,6 +116,16 @@ def verify_run_manifest(hashes, config):
         "originated_count": config["originated"],
         "denied_count": config["denied"]
     }
+
+    if config is PARTITION_CONFIG["final_extension"]:
+
+        original_sample_path = PARTITION_CONFIG[
+            "final_evaluation"
+        ]["sample_path"]
+
+        current["excluded_sample_sha256"] = (
+            sha256_file(original_sample_path)
+        )
 
     if manifest_path.exists():
         saved = json.loads(manifest_path.read_text(encoding="utf-8"))
@@ -277,6 +294,43 @@ def select_balanced_applications(applications, partition, config):
 
     expected_n = n_originated + n_denied
 
+# --------------------------------------
+# Exclude original final applications
+# when selecting the extension.
+# --------------------------------------
+
+    excluded_ids = set()
+
+    if partition == "final_extension":
+
+        original_sample_path = PARTITION_CONFIG[
+            "final_evaluation"
+        ]["sample_path"]
+
+        if not original_sample_path.exists():
+            raise FileNotFoundError(
+                "Original frozen 1000-case sample "
+                "must exist before creating the extension."
+            )
+
+        original_ids = json.loads(
+            original_sample_path.read_text(
+                encoding="utf-8"
+            )
+        )
+
+        if len(original_ids) != 1000:
+            raise ValueError(
+                "Original final sample must contain 1000 IDs."
+            )
+
+        if len(set(original_ids)) != 1000:
+            raise ValueError(
+                "Original final sample contains duplicate IDs."
+            )
+
+        excluded_ids = set(original_ids)
+
     # Load historical outcomes
     master = pd.read_parquet(MASTER_PATH, columns=["case_id", "action_taken"])
 
@@ -296,6 +350,23 @@ def select_balanced_applications(applications, partition, config):
         raise ValueError("Some eligible applications lack outcomes.")
 
     outcomes["action_taken"] = pd.to_numeric(outcomes["action_taken"], errors="raise")
+
+    if partition == "final_extension":
+
+        if not excluded_ids.issubset(eligible_ids):
+            raise ValueError(
+                "Original final sample contains IDs "
+                "outside the final evaluation partition."
+            )
+
+        outcomes = outcomes.loc[
+            ~outcomes["case_id"].isin(excluded_ids)
+        ].copy()
+
+        print(
+            "Eligible remaining applications:",
+            len(outcomes)
+        )
 
     # Load existing frozen selection
     if sample_path.exists():
@@ -358,6 +429,16 @@ def select_balanced_applications(applications, partition, config):
 
     if len(set(selected_ids)) != expected_n:
         raise ValueError("Duplicate IDs in frozen sample.")
+
+    if partition == "final_extension":
+
+        overlap = set(selected_ids) & excluded_ids
+
+        if overlap:
+            raise ValueError(
+                f"Extension overlaps original sample: "
+                f"{len(overlap)} applications."
+            )
 
     if not set(selected_ids).issubset(eligible_ids):
         raise ValueError("Sample contains IDs outside the selected partition.")
@@ -507,7 +588,7 @@ if __name__ == "__main__":
 
     parser.add_argument(
         "--partition",
-        choices=["pilot", "final_evaluation", "test"],
+        choices=["pilot", "final_evaluation", "final_extension", "test"],
         default="test"
     )
 
