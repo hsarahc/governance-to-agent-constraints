@@ -1,0 +1,5 @@
+condition,assessments,correct,accuracy,false_positive_reviews,missed_reviews
+baseline,50,38,0.76,12,0
+framework_A,50,38,0.76,12,0
+framework_AB,50,42,0.84,7,1
+framework_B,50,36,0.72,12,2

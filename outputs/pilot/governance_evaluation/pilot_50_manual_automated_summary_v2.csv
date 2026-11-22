@@ -1,0 +1,6 @@
+﻿condition,assessments,A3_matches,A3_agreement_rate,B2_matches,B2_agreement_rate,assessments_with_disagreement
+baseline,12,12,1.0,12,1.0,0
+framework_A,12,12,1.0,12,1.0,0
+framework_AB,12,12,1.0,12,1.0,0
+framework_B,12,12,1.0,12,1.0,0
+OVERALL,48,48,1.0,48,1.0,0

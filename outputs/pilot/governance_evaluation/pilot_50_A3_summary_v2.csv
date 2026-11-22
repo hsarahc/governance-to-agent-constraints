@@ -1,0 +1,5 @@
+condition,A3_outcome_recorded,A3_rule_trace_complete,A3_input_fields_complete,A3_rule_ids_complete,A3_limitations_documented,A3_structural_complete
+baseline,1.0,0.0,0.9,0.0,1.0,0.0
+framework_A,1.0,0.0,0.84,0.0,1.0,0.0
+framework_AB,1.0,0.0,0.84,0.0,1.0,0.0
+framework_B,1.0,0.0,0.88,0.0,1.0,0.0
