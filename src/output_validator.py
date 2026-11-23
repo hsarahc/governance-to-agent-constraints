@@ -2,7 +2,7 @@
 import json
 from jsonschema import Draft202012Validator
 
-from src.output_schema import OUTPUT_SCHEMA
+from create_output_schema import OUTPUT_SCHEMA
 
 
 Draft202012Validator.check_schema(OUTPUT_SCHEMA)

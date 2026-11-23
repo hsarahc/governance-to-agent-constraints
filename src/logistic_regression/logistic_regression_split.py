@@ -20,8 +20,7 @@ df_development = df.loc[df["case_id"].isin(development_ids)].copy()
 action = pd.to_numeric(df_development["action_taken"],errors="coerce")
 
 assert action.isin([1, 3]).all(), (
-    "Development partition must contain only "
-    "action_taken values 1 and 3."
+    "Development partition must contain only action_taken values 1 and 3."
 )
 
 print("\nHistorical outcome distribution:")
