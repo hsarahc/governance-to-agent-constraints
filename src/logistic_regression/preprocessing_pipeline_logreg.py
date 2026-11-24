@@ -25,14 +25,11 @@ train_df = df.loc[df["case_id"].isin(train_ids)].copy()
 validation_ids = manifest.loc[manifest["subset"] == "validation","case_id"]
 validation_df = df.loc[df["case_id"].isin(validation_ids)].copy()
 
+SEED = 2026
+DECISION_THRESHOLD = 0.5
 
-with open(
-    OUTPUT_DIR / "predictor_whitelist.json",
-    "r",
-    encoding="utf-8"
-) as f:
+with open(OUTPUT_DIR / "predictor_whitelist.json", "r", encoding="utf-8") as f:
     predictor_spec = json.load(f)
-
 
 NUMERIC_FEATURES = predictor_spec["numeric_features"]
 CATEGORICAL_FEATURES = predictor_spec["categorical_features"]
@@ -51,7 +48,6 @@ def prepare_numeric(X):
         X[col] = X[col].replace([np.inf, -np.inf], np.nan)
 
     return X
-
 
 def prepare_categorical(X):
     """
@@ -92,7 +88,6 @@ categorical_pipeline = Pipeline(
     ]
 )
 
-
 preprocessor = ColumnTransformer(
     transformers=[
         ("numeric", numeric_pipeline, NUMERIC_FEATURES),
@@ -101,36 +96,6 @@ preprocessor = ColumnTransformer(
     remainder="drop",
     sparse_threshold=1.0
 )
-
-
-# preprocessing_spec = {
-#     "version": "1.0",
-#     "numeric_features": NUMERIC_FEATURES,
-#     "categorical_features": CATEGORICAL_FEATURES,
-#     "numeric_conversion": "pd.to_numeric(errors='coerce')",
-#     "numeric_imputation": "training_median",
-#     "missingness_indicators": True,
-#     "numeric_scaling": "RobustScaler",
-#     "categorical_missing": "MISSING",
-#     "categorical_exempt": "preserved",
-#     "categorical_encoding": "OneHotEncoder",
-#     "unknown_categories": "ignore",
-#     "extreme_cltv_values": "retained_without_capping",
-#     "fitting_scope": "training_only"
-# }
-
-# with open(
-#     OUTPUT_DIR / "preprocessing_specification.json",
-#     "w",
-#     encoding="utf-8"
-# ) as f:
-#     json.dump(preprocessing_spec, f, indent=4)
-
-# print("Preprocessing specification saved.")
-
-
-SEED = 2026
-DECISION_THRESHOLD = 0.5
 
 model = Pipeline(
     steps=[
@@ -171,32 +136,6 @@ validation_predictions = pd.DataFrame({
     "model_version": "logreg_v1.0"
 })
 
-print(validation_predictions.head())
-
-
-print("Historical validation labels:")
-print(y_val.value_counts().sort_index())
-
-print("\nPredicted validation labels:")
-print(
-    pd.Series(predicted_denied)
-    .value_counts()
-    .sort_index()
-)
-
-print("\nPredicted denial rate:")
-print(round(predicted_denied.mean() * 100, 2), "%")
-
-
-probability_summary = pd.Series(
-    denial_probabilities
-).describe(
-    percentiles=[0.01, 0.05, 0.25, 0.50, 0.75, 0.95, 0.99]
-)
-
-print(probability_summary)
-
-
 classifier = model.named_steps["classifier"]
 
 print("Iterations used:", classifier.n_iter_)
@@ -217,13 +156,7 @@ print("\nConfusion matrix:")
 print(cm)
 
 coefficients = classifier.coef_[0]
-
-print("Number of model coefficients:", len(coefficients))
-print("All coefficients finite:", np.isfinite(coefficients).all())
-print("Maximum absolute coefficient:", np.max(np.abs(coefficients)))
-
 assert np.isfinite(coefficients).all()
-
 
 joblib.dump(model, OUTPUT_DIR / "logistic_regression_pipeline_v1.joblib")
 
