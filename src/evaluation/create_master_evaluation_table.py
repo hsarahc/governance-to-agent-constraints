@@ -470,90 +470,80 @@ if evaluation["review_required"].isna().any():
 
 evaluation["policy_correct"] = (
     evaluation["success"]
-    & evaluation["recommendation"].eq(
-        evaluation["policy_status"]
-    )
+    & evaluation["recommendation"].eq(evaluation["policy_status"])
 )
-
 evaluation["B2_correct"] = (
     evaluation["success"]
-    & evaluation["additional_review_required"].eq(
-        evaluation["review_required"]
-    )
+    & evaluation["additional_review_required"].eq(evaluation["review_required"])
 )
-
 evaluation["recommendation_available"] = (
     evaluation["success"]
-    & evaluation["recommendation"].isin(
-        ["PASS", "FAIL"]
-    )
+    & evaluation["recommendation"].isin(["PASS", "FAIL"])
 )
 
+# ==================================================
+# 12. ADD LOGISTIC REGRESSION PREDICTIONS
+# ==================================================
+
+LR_PATH = Path(
+    "outputs/final_evaluation/evaluation/"
+    "logistic_regression_predictions_1200.parquet"
+)
+
+lr = pd.read_parquet(LR_PATH)
+
+if not lr["case_id"].is_unique:
+    raise ValueError("Duplicate logistic regression predictions.")
+
+evaluation = evaluation.merge(
+    lr[
+        [
+            "case_id",
+            "lr_denial_probability",
+            "lr_predicted_denied"
+        ]
+    ],
+    on="case_id",
+    how="left",
+    validate="many_to_one"
+)
+
+if evaluation["lr_predicted_denied"].isna().any():
+    raise ValueError(
+        "Missing logistic regression predictions."
+    )
 
 # ==================================================
-# 12. VALIDATE FINAL DATASET
+# 13. VALIDATE FINAL DATASET
 # ==================================================
 
 assert len(evaluation) == 4800
-
 assert evaluation["case_id"].nunique() == 1200
+assert not evaluation.duplicated(KEY_COLS).any()
+assert set(evaluation["condition"]) == set(CONDITIONS)
 
-assert not evaluation.duplicated(
-    KEY_COLS
-).any()
-
-assert set(evaluation["condition"]) == set(
-    CONDITIONS
-)
-
-condition_counts = (
-    evaluation["condition"].value_counts()
-)
+condition_counts = (evaluation["condition"].value_counts())
 
 if not condition_counts.eq(1200).all():
-    raise ValueError(
-        "Incorrect condition counts."
-    )
+    raise ValueError("Incorrect condition counts.")
 
 print("\nASSESSMENT STATUS")
-print(
-    pd.crosstab(
-        evaluation["condition"],
-        evaluation["assessment_status"]
-    )
-)
+print(pd.crosstab(evaluation["condition"], evaluation["assessment_status"]))
 
 print("\nPOLICY FIDELITY")
-print(
-    evaluation.groupby("condition")[
-        "policy_correct"
-    ].agg(["sum", "count", "mean"])
-)
+print(evaluation.groupby("condition")["policy_correct"].agg(["sum", "count", "mean"]))
 
 print("\nB2 ESCALATION CORRECTNESS")
-print(
-    evaluation.groupby("condition")[
-        "B2_correct"
-    ].agg(["sum", "count", "mean"])
-)
-
+print(evaluation.groupby("condition")["B2_correct"].agg(["sum", "count", "mean"]))
 
 # ==================================================
 # 13. SAVE OUTPUTS
 # ==================================================
 
-MASTER_OUTPUT = (
-    OUTPUT_DIR / "master_evaluation_1200_v1.parquet"
-)
+MASTER_OUTPUT = (OUTPUT_DIR / "master_evaluation_1200_v1.parquet")
+SUMMARY_OUTPUT = (OUTPUT_DIR / "master_evaluation_summary_v1.csv")
 
-SUMMARY_OUTPUT = (
-    OUTPUT_DIR / "master_evaluation_summary_v1.csv"
-)
-
-evaluation.to_parquet(
-    MASTER_OUTPUT,
-    index=False
-)
+evaluation.to_parquet(MASTER_OUTPUT,index=False)
 
 summary = (
     evaluation.groupby("condition")
@@ -567,18 +557,12 @@ summary = (
         B2_correct=("B2_correct", "sum"),
         B2_accuracy=("B2_correct", "mean"),
         mean_seconds=("elapsed_seconds", "mean"),
-        mean_completion_tokens=(
-            "completion_tokens", "mean"
-        )
+        mean_completion_tokens=("completion_tokens", "mean")
     )
     .reset_index()
 )
 
-summary.to_csv(
-    SUMMARY_OUTPUT,
-    index=False,
-    encoding="utf-8-sig"
-)
+summary.to_csv(SUMMARY_OUTPUT, index=False, encoding="utf-8-sig")
 
 print("\nMaster evaluation table saved:")
 print(MASTER_OUTPUT)
