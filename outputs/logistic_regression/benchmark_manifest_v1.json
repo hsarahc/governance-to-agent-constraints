@@ -20,7 +20,7 @@
     ],
     "classifier": "LogisticRegression",
     "decision_threshold": 0.5,
-    "random_state": 42,
+    "random_state": 2026,
     "training_observations": 2162263,
     "validation_observations": 540566,
     "model_file": "logistic_regression_pipeline_v1.joblib",
