@@ -8,6 +8,7 @@ from sklearn.metrics import (
     precision_score,
     recall_score,
     f1_score,
+    balanced_accuracy_score,
     matthews_corrcoef
 )
 
@@ -37,7 +38,7 @@ weight_by_outcome = (weights_df.set_index("action_taken")["normalized_weight"].t
 evaluation["evaluation_weight"] = (evaluation["action_taken"].map(weight_by_outcome).astype(float))
 
 # ==================================================
-# 2. HISTORICAL-OUTCOME AGREEMENT
+# 2.1 HISTORICAL-OUTCOME AGREEMENT
 # ==================================================
 
 # HMDA:
@@ -65,14 +66,32 @@ def calculate_metrics(y_true, y_pred, weights=None):
             "mcc": np.nan
         }
 
+    y_true = np.asarray(y_true, dtype=int)
+    y_pred = np.asarray(y_pred, dtype=int)
+
+    if weights is not None:
+        weights = np.asarray(weights, dtype=float)
+
+        if len(weights) != len(y_true):
+            raise ValueError("Weight length mismatch.")
+
+        if not np.isfinite(weights).all():
+            raise ValueError("Non-finite sample weights.")
+
+        if (weights <= 0).any():
+            raise ValueError("Weights must be positive.")
+
     metrics = {
         "accuracy": accuracy_score(y_true, y_pred, sample_weight=weights),
-        "denial_precision": precision_score(y_true, y_pred, zero_division=0),
-        "denial_recall": recall_score(y_true, y_pred, zero_division=0),
-        "denial_f1": f1_score(y_true, y_pred, zero_division=0),
+        "denial_precision": precision_score(y_true, y_pred, sample_weight=weights, zero_division=0),
+        "denial_recall": recall_score(y_true, y_pred, sample_weight=weights, zero_division=0),
+        "denial_f1": f1_score(y_true, y_pred, sample_weight=weights, zero_division=0),
         "balanced_accuracy": np.nan,
-        "mcc": matthews_corrcoef(y_true, y_pred)
+        "mcc": matthews_corrcoef(y_true, y_pred, sample_weight=weights)
     }
+
+    if len(np.unique(y_true)) == 2:
+        metrics["balanced_accuracy"] = (balanced_accuracy_score(y_true, y_pred, sample_weight=weights))
 
     return metrics
 
@@ -110,6 +129,98 @@ historical = pd.DataFrame(historical_records)
 print("\n1. HISTORICAL-OUTCOME AGREEMENT")
 print(historical.round(4).to_string(index=False))
 
+# ==================================================
+# 2.2 LOGISTIC REGRESSION HISTORICAL AGREEMENT
+# ==================================================
+
+# One row per application.
+lr_eval = (
+    evaluation[["case_id", "action_taken", "lr_predicted_denied", "evaluation_weight"]]
+    .drop_duplicates("case_id")
+    .copy()
+)
+
+y_true = (lr_eval["action_taken"].eq(3).astype(int))
+y_pred = (lr_eval["lr_predicted_denied"].astype(int))
+weights = (lr_eval["evaluation_weight"].to_numpy())
+
+lr_unweighted = calculate_metrics(y_true, y_pred)
+lr_weighted = calculate_metrics(y_true, y_pred, weights=weights)
+
+lr_record = {
+    "condition": "logistic_regression",
+    "assessments": len(lr_eval),
+    "binary_assessable": len(lr_eval),
+    "binary_coverage": 1.0,
+    "weighted_binary_coverage": 1.0
+}
+
+for metric, value in lr_unweighted.items():
+    lr_record[f"unweighted_{metric}"] = value
+
+for metric, value in lr_weighted.items():
+    lr_record[f"weighted_{metric}"] = value
+
+historical = pd.concat([historical, pd.DataFrame([lr_record])], ignore_index=True)
+
+print("\nHISTORICAL AGREEMENT INCLUDING LOGISTIC REGRESSION")
+print(historical.round(4).to_string(index=False))
+
+
+# ==================================================
+# 2.1 END-TO-END HISTORICAL AGREEMENT
+# ==================================================
+
+# A correct binary recommendation receives 1.
+# Incorrect recommendations, UNDETERMINED, missing outputs and technical failures receive 0.
+
+evaluation["historical_correct_e2e"] = (
+    evaluation["binary_available"]
+    & evaluation["historical_denied"].eq(
+        evaluation["predicted_denied"]
+    )
+).fillna(False)
+
+e2e_records = []
+
+for condition in CONDITIONS:
+    group = evaluation.loc[evaluation["condition"].eq(condition)]
+
+    scores = group["historical_correct_e2e"].astype(int)
+    weights = group["evaluation_weight"].to_numpy(dtype=float)
+
+    e2e_records.append({
+        "condition": condition,
+        "assessments": len(group),
+        "correct_binary_recommendations": int(scores.sum()),
+        "unweighted_e2e_agreement": (scores.mean()),
+        "weighted_e2e_agreement": (np.average(scores, weights=weights))
+    })
+
+# Logistic regression: one prediction per application.
+lr_eval = evaluation[
+    [
+        "case_id",
+        "action_taken",
+        "lr_predicted_denied",
+        "evaluation_weight"
+    ]
+].drop_duplicates("case_id")
+
+lr_correct = (lr_eval["lr_predicted_denied"].astype(int) == lr_eval["action_taken"].eq(3).astype(int))
+
+e2e_records.append({
+    "condition": "logistic_regression",
+    "assessments": len(lr_eval),
+    "correct_binary_recommendations": int(lr_correct.sum()),
+    "unweighted_e2e_agreement": (lr_correct.mean()),
+    "weighted_e2e_agreement": (np.average(lr_correct.astype(int), weights=lr_eval["evaluation_weight"]))
+})
+
+e2e_summary = pd.DataFrame(e2e_records)
+
+print("\nEND-TO-END HISTORICAL AGREEMENT")
+print(e2e_summary.round(4).to_string(index=False))
 
 # ==================================================
 # 3. POLICY CONSISTENCY
@@ -284,7 +395,7 @@ print(rule_accuracy.round(4).to_string())
 
 
 # ==================================================
-# 6. UNWEIGHTED PAIRED POLICY-FIDELITY COMPARISONS
+# 6.1 UNWEIGHTED PAIRED POLICY-FIDELITY COMPARISONS
 # ==================================================
 
 wide = evaluation.pivot(index="case_id", columns="condition", values="policy_correct")
@@ -318,14 +429,154 @@ print(paired_summary.round(3).to_string(index=False))
 
 
 # ==================================================
+# 6.2 PAIRED END-TO-END HISTORICAL COMPARISON
+# ==================================================
+
+wide_e2e = evaluation.pivot(
+    index="case_id",
+    columns="condition",
+    values="historical_correct_e2e"
+)
+weights_by_case = (
+    evaluation[["case_id", "evaluation_weight"]]
+    .drop_duplicates("case_id")
+    .set_index("case_id")["evaluation_weight"]
+)
+paired_e2e_records = []
+
+for treatment, comparator in COMPARISONS:
+    paired = wide_e2e[[treatment, comparator]].dropna()
+
+    if len(paired) != 1200:
+        raise ValueError("Paired comparison must contain all 1200 applications.")
+
+    difference = (paired[treatment].astype(int) - paired[comparator].astype(int))
+    weights = weights_by_case.loc[paired.index].to_numpy()
+
+    paired_e2e_records.append({
+        "treatment": treatment,
+        "comparator": comparator,
+        "paired_n": len(paired),
+        "improved": int(difference.eq(1).sum()),
+        "unchanged": int(difference.eq(0).sum()),
+        "worsened": int(difference.eq(-1).sum()),
+        "unweighted_difference_pp": (difference.mean() * 100),
+        "weighted_difference_pp": (np.average(difference, weights=weights) * 100)
+    })
+
+paired_e2e = pd.DataFrame(paired_e2e_records)
+
+print("\nPAIRED END-TO-END HISTORICAL COMPARISON")
+print(paired_e2e.round(3).to_string(index=False))
+
+
+# ==================================================
+# 7.3 PAIRED, OUTCOME-STRATIFIED BOOTSTRAP
+# ==================================================
+
+N_BOOTSTRAP = 5000
+BOOTSTRAP_SEED = 2026
+CI_LEVEL = 0.95
+
+rng = np.random.default_rng(BOOTSTRAP_SEED)
+
+# One row per application, four condition columns.
+wide_scores = evaluation.pivot(
+    index="case_id",
+    columns="condition",
+#    values="policy_correct",     # Use for unweighted policy fidelity
+    values="historical_correct_e2e"
+)
+
+wide_scores = wide_scores[CONDITIONS]
+
+# Retrieve one historical outcome and weight per application.
+case_info = (
+    evaluation[["case_id", "action_taken", "evaluation_weight"]]
+    .drop_duplicates("case_id")
+    .set_index("case_id")
+)
+
+# Align metadata with the score matrix.
+case_info = case_info.loc[wide_scores.index]
+scores = wide_scores.astype(int).to_numpy()
+
+weights = case_info["evaluation_weight"].to_numpy(dtype=float)
+outcomes = case_info["action_taken"].to_numpy()
+
+# Identify sampling strata
+originated_idx = np.flatnonzero(outcomes == 1)
+denied_idx = np.flatnonzero(outcomes == 3)
+
+# Calculate observed differences
+bootstrap_results = []
+
+for treatment, comparator in COMPARISONS:
+    treatment_idx = CONDITIONS.index(treatment)
+    comparator_idx = CONDITIONS.index(comparator)
+
+    # Application-level paired difference:
+    # +1 = treatment improved
+    #  0 = unchanged
+    # -1 = treatment worsened
+    differences = (scores[:, treatment_idx] - scores[:, comparator_idx])
+    observed_difference = differences.mean()     # Use for unweighted policy fidelity
+    # observed_difference = np.average(differences, weights=weights)     # Use for weighted historical-outcome agreement
+    bootstrap_differences = np.empty(N_BOOTSTRAP, dtype=float)
+
+    # Bootstrap repetitions
+    for b in range(N_BOOTSTRAP):
+        # Sample within historical-outcome strata, with replacement.
+        sampled_originated = rng.choice(
+            originated_idx,
+            size=len(originated_idx),
+            replace=True
+        )
+        sampled_denied = rng.choice(
+            denied_idx,
+            size=len(denied_idx),
+            replace=True
+        )
+
+        # Keep application-level pairing.
+        sampled_idx = np.concatenate([sampled_originated, sampled_denied])
+        bootstrap_differences[b] = (differences[sampled_idx].mean())     # Use for unweighted policy fidelity
+        # bootstrap_differences[b] = np.average(differences[sampled_idx], weights=weights[sampled_idx])     # Use for weighted historical-outcome agreement
+
+    # Calculate percentile interval
+    alpha = 1 - CI_LEVEL
+    ci_lower, ci_upper = np.quantile(bootstrap_differences, [alpha / 2, 1 - alpha / 2])
+
+    bootstrap_results.append({
+        "treatment": treatment,
+        "comparator": comparator,
+        "paired_n": len(differences),
+        "bootstrap_repetitions": N_BOOTSTRAP,
+        "observed_difference_pp": (observed_difference * 100),
+        "ci_lower_pp": ci_lower * 100,
+        "ci_upper_pp": ci_upper * 100,
+        "bootstrap_se_pp": (bootstrap_differences.std(ddof=1) * 100),
+        "ci_excludes_zero": bool(ci_lower > 0 or ci_upper < 0)
+    })
+
+bootstrap_summary = pd.DataFrame(bootstrap_results)
+
+print("\nPAIRED STRATIFIED BOOTSTRAP")
+print(bootstrap_summary.round(3).to_string(index=False))
+
+# ==================================================
 # 7. SAVE OUTPUTS
 # ==================================================
 
 historical.to_csv(OUTPUT_DIR / "historical_agreement.csv", index=False)
+e2e_summary.to_csv(OUTPUT_DIR / "end_to_end_historical_agreement.csv", index=False)
 policy_summary.to_csv(OUTPUT_DIR / "policy_consistency.csv", index=False)
 coverage.to_csv(OUTPUT_DIR / "recommendation_coverage.csv", index=False)
 rule_accuracy.to_csv(OUTPUT_DIR / "rule_level_accuracy.csv")
 paired_summary.to_csv(OUTPUT_DIR / "paired_policy_comparison.csv", index=False)
+paired_e2e.to_csv(OUTPUT_DIR / "paired_end_to_end_historical.csv", index=False)
+bootstrap_summary.to_csv(OUTPUT_DIR /"paired_e2e_policy_bootstrap_95ci.csv", index=False)     # Use for unweighted policy fidelity
+# bootstrap_summary.to_csv(OUTPUT_DIR /"paired_e2e_bootstrap_95ci.csv", index=False)     # Use for weighted historical-outcome agreement
 
 print("\nBlock A evaluation completed.")
 print("Outputs saved to:", OUTPUT_DIR)

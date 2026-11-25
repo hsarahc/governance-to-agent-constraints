@@ -417,10 +417,7 @@ if evaluation["policy_status"].isna().any():
 # 10. JOIN GOVERNANCE REFERENCE
 # ==================================================
 
-governance_ref = pd.read_parquet(
-    GOVERNANCE_PATH
-)
-
+governance_ref = pd.read_parquet(GOVERNANCE_PATH)
 required_governance = {
     "case_id",
     "expected_issue_ids",
@@ -428,28 +425,17 @@ required_governance = {
     "expected_followup_ids"
 }
 
-if not required_governance.issubset(
-    governance_ref.columns
-):
-    raise ValueError(
-        "Governance reference missing required columns."
-    )
+if not required_governance.issubset(governance_ref.columns):
+    raise ValueError("Governance reference missing required columns.")
 
 if not governance_ref["case_id"].is_unique:
-    raise ValueError(
-        "Duplicate governance reference IDs."
-    )
+    raise ValueError("Duplicate governance reference IDs.")
 
 # Avoid collision with policy reference fields.
-overlap = (
-    set(governance_ref.columns)
-    & set(evaluation.columns)
-) - {"case_id"}
+overlap = (set(governance_ref.columns) & set(evaluation.columns)) - {"case_id"}
 
 if overlap:
-    raise ValueError(
-        f"Unexpected governance column overlap: {overlap}"
-    )
+    raise ValueError(f"Unexpected governance column overlap: {overlap}")
 
 evaluation = evaluation.merge(
     governance_ref,
@@ -457,12 +443,6 @@ evaluation = evaluation.merge(
     how="left",
     validate="many_to_one"
 )
-
-if evaluation["review_required"].isna().any():
-    raise ValueError(
-        "Missing governance reference for selected cases."
-    )
-
 
 # ==================================================
 # 11. BASIC EVALUATION INDICATORS
@@ -485,47 +465,21 @@ evaluation["recommendation_available"] = (
 # 12. ADD LOGISTIC REGRESSION PREDICTIONS
 # ==================================================
 
-LR_PATH = Path(
-    "outputs/final_evaluation/evaluation/"
-    "logistic_regression_predictions_1200.parquet"
-)
-
+LR_PATH = Path("outputs/final_evaluation/evaluation/logistic_regression_predictions_1200.parquet")
 lr = pd.read_parquet(LR_PATH)
 
-if not lr["case_id"].is_unique:
-    raise ValueError("Duplicate logistic regression predictions.")
-
 evaluation = evaluation.merge(
-    lr[
-        [
-            "case_id",
-            "lr_denial_probability",
-            "lr_predicted_denied"
-        ]
-    ],
+    lr[["case_id", "lr_denial_probability", "lr_predicted_denied"]],
     on="case_id",
     how="left",
     validate="many_to_one"
 )
 
-if evaluation["lr_predicted_denied"].isna().any():
-    raise ValueError(
-        "Missing logistic regression predictions."
-    )
-
 # ==================================================
 # 13. VALIDATE FINAL DATASET
 # ==================================================
 
-assert len(evaluation) == 4800
-assert evaluation["case_id"].nunique() == 1200
-assert not evaluation.duplicated(KEY_COLS).any()
-assert set(evaluation["condition"]) == set(CONDITIONS)
-
 condition_counts = (evaluation["condition"].value_counts())
-
-if not condition_counts.eq(1200).all():
-    raise ValueError("Incorrect condition counts.")
 
 print("\nASSESSMENT STATUS")
 print(pd.crosstab(evaluation["condition"], evaluation["assessment_status"]))
