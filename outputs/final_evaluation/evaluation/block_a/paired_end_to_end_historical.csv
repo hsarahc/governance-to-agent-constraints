@@ -1,0 +1,4 @@
+treatment,comparator,paired_n,improved,unchanged,worsened,unweighted_difference_pp,weighted_difference_pp
+framework_A,baseline,1200,15,1178,7,0.6666666666666667,-0.0338356849063266
+framework_B,baseline,1200,23,1154,23,0.0,2.521808465662776
+framework_AB,baseline,1200,17,1139,44,-2.25,-1.1992464726405103

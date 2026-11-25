@@ -1,0 +1,4 @@
+treatment,comparator,paired_n,bootstrap_repetitions,observed_difference_pp,ci_lower_pp,ci_upper_pp,bootstrap_se_pp,ci_excludes_zero
+framework_A,baseline,1200,5000,0.6666666666666667,-0.08333333333333334,1.5,0.3926379921996644,False
+framework_B,baseline,1200,5000,0.0,-1.0833333333333335,1.0833333333333335,0.5590146880259321,False
+framework_AB,baseline,1200,5000,-2.25,-3.5000000000000004,-1.0,0.6422067831309077,True
