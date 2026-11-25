@@ -51,44 +51,6 @@ def prepare_categorical(X):
     return X
 
 
-numeric_pipeline = Pipeline(
-    steps=[
-        ("convert", FunctionTransformer(prepare_numeric, validate=False)),
-        ("imputer", SimpleImputer(strategy="median", add_indicator=True)),
-        ("scaler", RobustScaler())
-    ]
-)
-
-categorical_pipeline = Pipeline(
-    steps=[
-        ("convert", FunctionTransformer(prepare_categorical, validate=False)),
-        ("encoder", OneHotEncoder(handle_unknown="ignore", sparse_output=True))
-    ]
-)
-
-preprocessor = ColumnTransformer(
-    transformers=[
-        ("numeric", numeric_pipeline, NUMERIC_FEATURES),
-        ("categorical", categorical_pipeline, CATEGORICAL_FEATURES)
-    ],
-    remainder="drop",
-    sparse_threshold=1.0
-)
-
-model = Pipeline(
-    steps=[
-        ("preprocessing", preprocessor),
-        ("classifier", LogisticRegression(
-            l1_ratio=0,
-            C=1.0,
-            solver="lbfgs",
-            max_iter=1000,
-            class_weight=None,
-            random_state=SEED
-        ))
-    ]
-)
-
 def main():
     OUTPUT_DIR = Path("outputs/logistic_regression")
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -110,6 +72,44 @@ def main():
     NUMERIC_FEATURES = predictor_spec["numeric_features"]
     CATEGORICAL_FEATURES = predictor_spec["categorical_features"]
     FEATURES = predictor_spec["all_features"]
+
+    numeric_pipeline = Pipeline(
+        steps=[
+            ("convert", FunctionTransformer(prepare_numeric, validate=False)),
+            ("imputer", SimpleImputer(strategy="median", add_indicator=True)),
+            ("scaler", RobustScaler())
+        ]
+    )
+
+    categorical_pipeline = Pipeline(
+        steps=[
+            ("convert", FunctionTransformer(prepare_categorical, validate=False)),
+            ("encoder", OneHotEncoder(handle_unknown="ignore", sparse_output=True))
+        ]
+    )
+
+    preprocessor = ColumnTransformer(
+        transformers=[
+            ("numeric", numeric_pipeline, NUMERIC_FEATURES),
+            ("categorical", categorical_pipeline, CATEGORICAL_FEATURES)
+        ],
+        remainder="drop",
+        sparse_threshold=1.0
+    )
+
+    model = Pipeline(
+        steps=[
+            ("preprocessing", preprocessor),
+            ("classifier", LogisticRegression(
+                l1_ratio=0,
+                C=1.0,
+                solver="lbfgs",
+                max_iter=1000,
+                class_weight=None,
+                random_state=SEED
+            ))
+        ]
+    )
 
     X_train = train_df[FEATURES].copy()
     X_val = validation_df[FEATURES].copy()
