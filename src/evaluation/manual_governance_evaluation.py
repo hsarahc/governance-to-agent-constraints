@@ -89,7 +89,6 @@ if manual["condition"].isna().any():
 SCORE_COLS = ["A3_manual","B2_manual"]
 
 for col in SCORE_COLS:
-
     manual[col] = pd.to_numeric(manual[col],errors="coerce")
 
     if not manual[col].isin([0, 1]).all():
@@ -111,7 +110,6 @@ if manual.duplicated(KEY_COLS).any():
 expected_conditions = set(CONDITIONS)
 
 for case_id, group in manual.groupby("case_id"):
-
     if set(group["condition"]) != expected_conditions:
         raise ValueError(f"Incomplete conditions for {case_id}")
 
