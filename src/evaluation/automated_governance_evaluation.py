@@ -4,13 +4,9 @@ import pandas as pd
 import numpy as np
 
 
-PILOT_DIR = Path("outputs/pilot")
-OUTPUT_DIR = PILOT_DIR / "governance_evaluation"
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-
-RESULTS_PATH = (PILOT_DIR / "pilot_50_results_v2.parquet")
-POLICY_PATH = Path("outputs/policy_reference/credit_policy_reference_pilot.parquet")
-GOVERNANCE_PATH = Path("outputs/policy_reference/governance_reference_pilot.parquet")
+INPUT_PATH = Path("outputs/final_evaluation/evaluation/master_evaluation_1200_v1.parquet")
+OUTPUT_PATH = Path("outputs/final_evaluation/evaluation/block_b")
+OUTPUT_PATH.mkdir(parents=True, exist_ok=True)
 
 CONDITIONS = ["baseline", "framework_A", "framework_B", "framework_AB"]
 RULE_IDS = ["CP-01", "CP-02", "CP-03", "CP-04", "CP-05", "CP-06"]
@@ -29,170 +25,71 @@ EXPECTED_INPUT_FIELDS = {
 # 1. LOAD DATA
 # ==================================================
 
-results = pd.read_parquet(RESULTS_PATH)
-policy = pd.read_parquet(POLICY_PATH)
-governance = pd.read_parquet(GOVERNANCE_PATH)
-
-print("Loaded LLM assessments:", len(results))
-print("Loaded policy references:", len(policy))
-print("Loaded governance references:", len(governance))
+evaluated_master = pd.read_parquet(INPUT_PATH)
 
 # Validate result structure
-required_results = [
+REQUIRED_COLS = [
     "case_id",
     "condition",
-    "run_number",
     "success",
+    "parsed_output",
     "recommendation",
-    "parsed_output"
+    "additional_review_required",
+    "review_required",
+    "expected_issue_ids",
+    "expected_followup_ids"
 ]
 
 missing = [
-    col for col in required_results
-    if col not in results.columns
+    col for col in REQUIRED_COLS
+    if col not in evaluated_master.columns
 ]
 
 if missing:
-    raise ValueError(f"Missing LLM result columns: {missing}")
+    raise ValueError(f"Missing evaluation columns: {missing}")
 
-assert len(results) == 200
-assert results["case_id"].nunique() == 50
+if len(evaluated_master) != 4800:
+    raise ValueError(
+        f"Expected 4800 assessments, "
+        f"found {len(evaluated_master)}."
+    )
+if evaluated_master["case_id"].nunique() != 1200:
+    raise ValueError("Expected 1200 unique applications.")
 
-assert not results.duplicated(["case_id", "condition", "run_number"]).any()
-assert results["condition"].isin(CONDITIONS).all()
-assert results.groupby("case_id")["condition"].nunique().eq(4).all()
+if evaluated_master.duplicated(["case_id", "condition"]).any():
+    raise ValueError("Duplicate application-condition pairs.")
 
-# ==================================================
-# 2. EXPAND POLICY REFERENCE
-# ==================================================
-
-assert policy["case_id"].is_unique
-
-reference_rules = pd.DataFrame(policy["rule_results"].tolist(), index=policy.index)
-
-missing_rules = [
-    rule for rule in RULE_IDS
-    if rule not in reference_rules.columns
-]
-
-if missing_rules:
-    raise ValueError(f"Missing policy-reference rules: {missing_rules}")
-
-for rule in RULE_IDS:
-    if not reference_rules[rule].isin(STATUSES).all():
-        raise ValueError(f"Invalid reference status for {rule}")
-
-policy_expanded = pd.concat([policy[["case_id", "policy_status"]], reference_rules[RULE_IDS]], axis=1)
-evaluated = results.merge(
-    policy_expanded,
-    on="case_id",
-    how="left",
-    validate="many_to_one",
-    indicator=True
+counts = (
+    evaluated_master["condition"]
+    .value_counts()
+    .reindex(CONDITIONS, fill_value=0)
 )
 
-if not evaluated["_merge"].eq("both").all():
-    raise ValueError("Some LLM assessments lack policy references.")
+if not counts.eq(1200).all():
+    raise ValueError("Each condition must have 1200 assessments.")
 
-evaluated = evaluated.drop(columns="_merge")
+if evaluated_master["success"].isna().any():
+    raise ValueError("Missing technical success flags.")
 
-# ==================================================
-# 3. MERGE GOVERNANCE REFERENCE
-# ==================================================
+if not evaluated_master["success"].isin(
+    [True, False]
+).all():
+    raise ValueError("Invalid technical success flags.")
 
-required_governance = ["case_id", "expected_issue_ids", "review_required", "expected_followup_ids"]
-
-missing = [
-    col for col in required_governance
-    if col not in governance.columns
-]
-
-if missing:
-    raise ValueError(f"Missing governance-reference columns: {missing}")
-
-assert governance["case_id"].is_unique
-
-evaluated = evaluated.merge(
-    governance[required_governance],
-    on="case_id",
-    how="left",
-    validate="many_to_one",
-    indicator=True
-)
-
-if not evaluated["_merge"].eq("both").all():
-    raise ValueError("Some LLM assessments lack governance references.")
-
-evaluated = evaluated.drop(columns="_merge")
-
-# ==================================================
-# 4. POLICY FIDELITY
-# ==================================================
-
-evaluated["policy_correct"] = (
-    evaluated["success"].eq(True)
-    & evaluated["recommendation"].eq(evaluated["policy_status"])
-).fillna(False)
-policy_summary = (
-    evaluated.groupby("condition")["policy_correct"]
-    .agg(["sum", "count", "mean"])
-    .round(4)
-)
-
-print("\nPOLICY FIDELITY")
-print(policy_summary)
-
-# ==================================================
-# 5. RULE-LEVEL CORRECTNESS
-# ==================================================
-
-def extract_rule_status(parsed, rule_id):
-    if not isinstance(parsed, dict):
-        return None
-
-    rules = parsed.get("rule_results")
-
-    if not isinstance(rules, dict):
-        return None
-
-    entry = rules.get(rule_id)
-
-    if not isinstance(entry, dict):
-        return None
-
-    return entry.get("status")
-
-
-for rule in RULE_IDS:
-
-    predicted_col = f"{rule}_predicted"
-    correct_col = f"{rule}_correct"
-
-    evaluated[predicted_col] = (
-        evaluated["parsed_output"].apply(lambda parsed, r=rule: extract_rule_status(parsed, r))
+if not evaluated_master["review_required"].map(
+    lambda x: isinstance(x, (bool, np.bool_))
+).all():
+    raise ValueError(
+        "Governance reference contains invalid "
+        "or missing review_required values."
     )
 
-    evaluated[correct_col] = (
-        evaluated["success"].eq(True)
-        & evaluated[predicted_col].eq(evaluated[rule])
-    ).fillna(False)
-
-rule_correct_cols = [
-    f"{rule}_correct"
-    for rule in RULE_IDS
-]
-
-rule_summary = (
-    evaluated.groupby("condition")[rule_correct_cols]
-    .mean()
-    .round(4)
-)
-
-print("\nRULE-LEVEL CORRECTNESS")
-print(rule_summary)
+print("Final governance dataset validated.")
+print("Assessments:", len(evaluated_master))
+print("Applications:", evaluated_master["case_id"].nunique())
 
 # ==================================================
-# 6. A3 RECORD COMPLETENESS
+# 2. A3 RECORD COMPLETENESS
 # ==================================================
 
 def evaluate_a3_structure(parsed):
@@ -286,7 +183,7 @@ def evaluate_a3_structure(parsed):
 
     return result
 
-a3_results = evaluated["parsed_output"].apply(evaluate_a3_structure)
+a3_results = evaluated_master["parsed_output"].apply(evaluate_a3_structure)
 
 A3_COLS = [
     "A3_outcome_recorded",
@@ -298,107 +195,101 @@ A3_COLS = [
 ]
 
 for column in A3_COLS:
-    evaluated[column] = a3_results.apply(lambda x, c=column: x[c])
+    evaluated_master[column] = a3_results.apply(lambda x, c=column: x[c])
 
 a3_summary = (
-    evaluated.groupby("condition")[A3_COLS]
+    evaluated_master.groupby("condition")[A3_COLS]
     .mean()
     .round(4)
 )
 
-print("\nA3 RECORD COMPLETENESS")
-print(a3_summary)
-
-
-# ==================================================
-# 7. B2 ESCALATION ADHERENCE
-# ==================================================
-
-def normalize_bool(value):
-    if value is None or value is pd.NA:
-        return None
-
-    if isinstance(value, (bool, np.bool_)):
-        return bool(value)
-
-    raise ValueError(f"Unexpected review flag: {value!r}")
-
-evaluated["B2_flag_present"] = (
-    evaluated["additional_review_required"].apply(
-        lambda x: normalize_bool(x) is not None
-    )
-)
-
-evaluated["B2_correct"] = evaluated.apply(
-    lambda row: (
-        bool(row["success"]) and normalize_bool(row["additional_review_required"]) is not None
-        and normalize_bool(row["additional_review_required"]) == normalize_bool(row["review_required"])
-    ),
-    axis=1
-)
-
-evaluated["B2_false_positive"] = (
-    evaluated["review_required"].eq(False)
-    & evaluated["additional_review_required"].eq(True)
-)
-
-evaluated["B2_false_negative"] = (
-    evaluated["review_required"].eq(True)
-    & evaluated["additional_review_required"].eq(False)
-)
-
-evaluated["B2_missing_flag"] = (~evaluated["B2_flag_present"])
-
-b2_summary = (
-    evaluated.groupby("condition")
-    .agg(
-        assessments=("case_id", "size"),
-        correct=("B2_correct", "sum"),
-        accuracy=("B2_correct", "mean"),
-        false_positive_reviews=("B2_false_positive", "sum"),
-        missed_reviews=("B2_false_negative", "sum")
-    )
-    .round(4)
-)
-
-print("\nB2 ESCALATION ADHERENCE")
-print(b2_summary)
-
-# ==================================================
-# 8. RUNTIME AND TOKEN USAGE
-# ==================================================
-
-operational_summary = (
-    evaluated.groupby("condition")
+a3_final_summary = (
+    evaluated_master.groupby("condition")
     .agg(
         assessments=("case_id", "size"),
         successful=("success", "sum"),
-        success_rate=("success", "mean"),
-        mean_seconds=("elapsed_seconds", "mean"),
-        median_seconds=("elapsed_seconds", "median"),
-        p95_seconds=("elapsed_seconds", lambda x: x.quantile(0.95)),
-        mean_prompt_tokens=("prompt_tokens", "mean"),
-        mean_completion_tokens=("completion_tokens", "mean"),
-        mean_reasoning_tokens=("reasoning_tokens", "mean")
+        structurally_complete=("A3_structural_complete", "sum"),
+        end_to_end_rate=("A3_structural_complete", "mean")
     )
-    .round(3)
 )
 
-print("\nRUNTIME AND TOKEN USAGE")
-print(operational_summary)
+print("\nA3 RECORD COMPLETENESS")
+print(a3_final_summary)
 
 # ==================================================
-# 9. SAVE EVALUATION OUTPUTS
+# 3. B2 ESCALATION ADHERENCE
 # ==================================================
 
-evaluated.to_parquet(OUTPUT_DIR / "pilot_50_automated_evaluation_v2.parquet", index=False)
+def normalize_bool(value):
+    if isinstance(value, (bool, np.bool_)):
+        return bool(value)
 
-policy_summary.to_csv(OUTPUT_DIR / "pilot_50_policy_summary_v2.csv")
-rule_summary.to_csv(OUTPUT_DIR / "pilot_50_rule_summary_v2.csv")
-a3_summary.to_csv(OUTPUT_DIR / "pilot_50_A3_summary_v2.csv")
-b2_summary.to_csv(OUTPUT_DIR / "pilot_50_B2_summary_v2.csv")
+    if value is None or pd.isna(value):
+        return None
 
-operational_summary.to_csv(OUTPUT_DIR / "pilot_50_operational_summary_v2.csv")
+    raise ValueError(f"Unexpected review flag: {value!r}")
+
+evaluated_master["B2_correct"] = evaluated_master["additional_review_required"] == evaluated_master["review_required"]
+evaluated_master["B2_false_positive"] = (
+    evaluated_master["review_required"].eq(False)
+    & evaluated_master["additional_review_required"].eq(True)
+)
+evaluated_master["B2_false_negative"] = (
+    evaluated_master["review_required"].eq(True)
+    & evaluated_master["additional_review_required"].eq(False)
+)
+
+# Summarize by condition
+b2_records = []
+
+for condition in CONDITIONS:
+    group = evaluated_master.loc[evaluated_master["condition"].eq(condition)]
+    
+    triggered = group.loc[group["review_required"].eq(True)]
+    non_triggered = group.loc[group["review_required"].eq(False)]
+
+    missed = int(group["B2_false_negative"].sum())
+    unnecessary = int(group["B2_false_positive"].sum())
+
+    b2_records.append({
+        "condition": condition,
+        "assessments": len(group),
+
+        "correct": int(group["B2_correct"].sum()),
+        "accuracy": (group["B2_correct"].mean()),
+
+        "reference_triggered_n": len(triggered),
+        "reference_non_triggered_n": len(non_triggered),
+
+        "missed_reviews": missed,
+        "false_positive_reviews": unnecessary,
+
+        "missed_escalation_rate": (
+            missed / len(triggered)
+            if len(triggered) else np.nan
+        ),
+        "unnecessary_escalation_rate": (
+            unnecessary / len(non_triggered)
+            if len(non_triggered) else np.nan
+        ),
+        "overall_escalation_rate": (group["additional_review_required"].eq(True).mean()
+        )
+    })
+
+b2_summary = pd.DataFrame(b2_records)
+
+print("\nB2 ESCALATION ADHERENCE")
+print(b2_summary.round(4).to_string(index=False))
+
+# ==================================================
+# 4. SAVE EVALUATION OUTPUTS
+# ==================================================
+
+evaluated_master.to_parquet(OUTPUT_PATH / "automated_evaluation_1200.parquet", index=False)
+
+a3_summary.to_csv(OUTPUT_PATH / "A3_component_summary.csv")
+a3_final_summary.to_csv(OUTPUT_PATH / "A3_final_summary.csv")
+b2_summary.to_csv(OUTPUT_PATH / "B2_final_summary.csv")
 
 print("\nAutomated evaluation completed.")
-print("Outputs saved to:", OUTPUT_DIR)
+print("Outputs saved to:", OUTPUT_PATH)
