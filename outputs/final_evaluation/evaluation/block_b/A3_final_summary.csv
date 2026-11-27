@@ -1,0 +1,5 @@
+condition,assessments,successful,structurally_complete,end_to_end_rate
+baseline,1200,1200,1000,0.8333333333333334
+framework_A,1200,1200,1014,0.845
+framework_AB,1200,1200,961,0.8008333333333333
+framework_B,1200,1200,1019,0.8491666666666666
