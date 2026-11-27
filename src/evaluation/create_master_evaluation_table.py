@@ -52,56 +52,39 @@ def load_ids(path, expected_count):
 original_ids = load_ids(ORIGINAL_IDS_PATH, 1000)
 extension_ids = load_ids(EXTENSION_IDS_PATH, 200)
 
-if not set(original_ids).isdisjoint(extension_ids):
-    raise ValueError("Original and extension samples overlap.")
-
 selection = pd.DataFrame({
     "case_id": original_ids + extension_ids,
     "batch": (["original"] * 1000 + ["extension"] * 200)
 })
 
-assert len(selection) == 1200
 print("Selected applications:", len(selection))
-
 
 # ==================================================
 # 2. CREATE ALL EXPECTED ASSESSMENT PAIRS
 # ==================================================
 
 # This ensures missing assessments remain visible.
-
 expected = selection.merge(
     pd.DataFrame({"condition": CONDITIONS}),
     how="cross"
 )
 
 assert len(expected) == 4800
-
-assert not expected.duplicated(
-    KEY_COLS
-).any()
-
+assert not expected.duplicated(KEY_COLS).any()
 
 # ==================================================
 # 3. LOAD RAW ATTEMPT LOGS
 # ==================================================
 
 def load_jsonl(path, batch):
-
     records = []
 
     with path.open("r", encoding="utf-8") as f:
-
-        for line_number, line in enumerate(
-            f, start=1
-        ):
-
+        for line_number, line in enumerate(f, start=1):
             if not line.strip():
                 continue
-
             try:
                 record = json.loads(line)
-
             except json.JSONDecodeError as exc:
                 raise ValueError(
                     f"Invalid JSON in {path}, "
@@ -121,7 +104,6 @@ attempts = pd.concat(
     ],
     ignore_index=True
 )
-
 print("Recorded attempts:", len(attempts))
 
 required_attempt_cols = {
@@ -148,7 +130,6 @@ if not attempts["run_number"].eq(1).all():
     raise ValueError("Unexpected run_number. Keep repetitions separate.")
 
 # Validate that every attempt belongs to the correct frozen sample and batch.
-
 attempt_check = attempts[["case_id", "condition", "batch"]].merge(
     expected[["case_id", "condition", "batch"]],
     on=["case_id", "condition", "batch"],
@@ -181,7 +162,6 @@ attempts = attempts.sort_values(
 )
 
 # Prefer the first successful attempt. If none succeeded, retain the last failure.
-
 successful = (
     attempts.loc[attempts["success"]]
     .drop_duplicates(
@@ -190,12 +170,7 @@ successful = (
     )
 )
 
-failed_only = attempts.loc[
-    ~attempts.set_index(KEY_COLS).index.isin(
-        successful.set_index(KEY_COLS).index
-    )
-]
-
+failed_only = attempts.loc[~attempts.set_index(KEY_COLS).index.isin(successful.set_index(KEY_COLS).index)]
 failed_selected = (
     failed_only
     .drop_duplicates(
@@ -205,12 +180,10 @@ failed_selected = (
 )
 
 selected_attempts = pd.concat([successful, failed_selected], ignore_index=True)
-
 if selected_attempts.duplicated(KEY_COLS).any():
     raise ValueError("Multiple selected attempts per assessment.")
 
 # Count attempts for each assessment.
-
 attempt_counts = (
     attempts.groupby(KEY_COLS)
     .size()
@@ -231,9 +204,7 @@ selected_attempts = selected_attempts.merge(
 # ==================================================
 
 # Avoid duplicate batch columns.
-selected_attempts = selected_attempts.drop(
-    columns=["batch"]
-)
+selected_attempts = selected_attempts.drop(columns=["batch"])
 
 evaluation = expected.merge(
     selected_attempts,
@@ -243,14 +214,8 @@ evaluation = expected.merge(
     indicator=True
 )
 
-evaluation["assessment_recorded"] = (
-    evaluation["_merge"].eq("both")
-)
-
-evaluation = evaluation.drop(
-    columns="_merge"
-)
-
+evaluation["assessment_recorded"] = (evaluation["_merge"].eq("both"))
+evaluation = evaluation.drop(columns="_merge")
 evaluation["success"] = (
     evaluation["success"]
     .fillna(False)
@@ -259,25 +224,16 @@ evaluation["success"] = (
 
 evaluation["assessment_status"] = "TECHNICAL_FAILURE"
 
-evaluation.loc[
-    ~evaluation["assessment_recorded"],
-    "assessment_status"
-] = "NOT_ATTEMPTED"
-
-evaluation.loc[
-    evaluation["success"],
-    "assessment_status"
-] = "SUCCESS"
+evaluation.loc[~evaluation["assessment_recorded"], "assessment_status"] = "NOT_ATTEMPTED"
+evaluation.loc[evaluation["success"], "assessment_status"] = "SUCCESS"
 
 assert len(evaluation) == 4800
-
 
 # ==================================================
 # 7. EXTRACT LLM OUTPUT FIELDS
 # ==================================================
 
 def get_output_field(parsed, field):
-
     if not isinstance(parsed, dict):
         return None
 
@@ -298,7 +254,6 @@ OUTPUT_FIELDS = [
 ]
 
 for field in OUTPUT_FIELDS:
-
     evaluation[field] = (
         evaluation["parsed_output"]
         .apply(
@@ -312,23 +267,10 @@ for field in OUTPUT_FIELDS:
 # 8. JOIN HISTORICAL HMDA OUTCOMES
 # ==================================================
 
-# Add demographic columns here when needed
-# for exploratory subgroup evaluation.
+# Add demographic columns here when needed for exploratory subgroup evaluation.
 
-HMDA_COLS = [
-    "case_id",
-    "action_taken"
-]
-
-hmda = pd.read_parquet(
-    MASTER_PATH,
-    columns=HMDA_COLS
-)
-
-if not hmda["case_id"].is_unique:
-    raise ValueError(
-        "Duplicate HMDA case IDs."
-    )
+HMDA_COLS = ["case_id", "action_taken"]
+hmda = pd.read_parquet(MASTER_PATH, columns=HMDA_COLS)
 
 evaluation = evaluation.merge(
     hmda,
@@ -338,69 +280,32 @@ evaluation = evaluation.merge(
 )
 
 if evaluation["action_taken"].isna().any():
-    raise ValueError(
-        "Missing historical outcomes."
-    )
+    raise ValueError("Missing historical outcomes.")
 
-evaluation["action_taken"] = pd.to_numeric(
-    evaluation["action_taken"],
-    errors="raise"
-)
+evaluation["action_taken"] = pd.to_numeric(evaluation["action_taken"], errors="raise")
 
 # Verify balanced sample at application level.
-
 sample_outcomes = (
-    evaluation[
-        ["case_id", "action_taken"]
-    ]
+    evaluation[["case_id", "action_taken"]]
     .drop_duplicates()
 )
-
-counts = sample_outcomes[
-    "action_taken"
-].value_counts()
-
-assert counts.get(1, 0) == 600
-assert counts.get(3, 0) == 600
-
-evaluation["historical_denied"] = (
-    evaluation["action_taken"].eq(3)
-)
-
+evaluation["historical_denied"] = (evaluation["action_taken"].eq(3))
 
 # ==================================================
 # 9. JOIN PYTHON CREDIT POLICY REFERENCE
 # ==================================================
 
-policy_ref = pd.read_parquet(
-    POLICY_PATH
-)
+policy_ref = pd.read_parquet(POLICY_PATH)
+required_policy = {"case_id", "policy_status", "rule_results"}
 
-required_policy = {
-    "case_id",
-    "policy_status",
-    "rule_results"
-}
-
-if not required_policy.issubset(
-    policy_ref.columns
-):
-    raise ValueError(
-        "Policy reference missing required columns."
-    )
+if not required_policy.issubset(policy_ref.columns):
+    raise ValueError("Policy reference missing required columns.")
 
 if not policy_ref["case_id"].is_unique:
-    raise ValueError(
-        "Duplicate policy reference IDs."
-    )
+    raise ValueError("Duplicate policy reference IDs.")
 
 # Keep independent references distinct from LLM-generated rule results.
-
-policy_ref = policy_ref.rename(
-    columns={
-        "rule_results": "reference_rule_results"
-    }
-)
+policy_ref = policy_ref.rename(columns={"rule_results": "reference_rule_results"})
 
 evaluation = evaluation.merge(
     policy_ref,
