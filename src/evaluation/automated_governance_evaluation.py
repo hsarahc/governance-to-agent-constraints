@@ -217,6 +217,98 @@ print("\nA3 RECORD COMPLETENESS")
 print(a3_final_summary)
 
 # ==================================================
+# 2.1 A3 COMPONENT-LEVEL COMPARISON
+# ==================================================
+
+a3_components = (
+    evaluated_master.groupby("condition")[A3_COLS]
+    .mean()
+    .reindex(CONDITIONS) * 100
+)
+
+a3_component_differences = (
+    a3_components
+    .subtract(a3_components.loc["baseline"], axis=1)
+    .drop(index="baseline")
+)
+
+print("\nA3 COMPONENT COMPLIANCE (%)")
+print(a3_components.T.round(2).to_string())
+
+print("\nA3 COMPONENT DIFFERENCES VS BASELINE (pp)")
+print(a3_component_differences.T.round(2).to_string())
+
+# ==================================================
+# 2.2 A3 COMPONENT FAILURE ANALYSIS
+# ==================================================
+
+A3_COMPONENTS = [
+    "A3_outcome_recorded",
+    "A3_rule_trace_complete",
+    "A3_input_fields_complete",
+    "A3_rule_ids_complete",
+    "A3_limitations_documented"
+]
+
+# Count failed components per assessment.
+evaluated_master["A3_failed_components_n"] = (~evaluated_master[A3_COMPONENTS].astype(bool)).sum(axis=1)
+a3_failure_records = []
+
+for condition in CONDITIONS:
+    group = evaluated_master.loc[evaluated_master["condition"].eq(condition)]
+
+    for component in A3_COMPONENTS:
+        failed = group[component].eq(False)
+
+        exclusive_failure = (failed & group["A3_failed_components_n"].eq(1))
+        overlapping_failure = (failed & group["A3_failed_components_n"].gt(1))
+
+        a3_failure_records.append({
+            "condition": condition,
+            "component": component,
+            "failed_n": int(failed.sum()),
+            "exclusive_failure_n": int(exclusive_failure.sum()),
+            "overlapping_failure_n": int(overlapping_failure.sum()),
+            "failure_rate": failed.mean()
+        })
+
+a3_failure_summary = pd.DataFrame(a3_failure_records)
+
+print("\nA3 COMPONENT FAILURE ANALYSIS")
+print(a3_failure_summary.round(4).to_string(index=False))
+
+a3_failure_summary.to_csv(OUTPUT_PATH / "A3_component_failures.csv",index=False)
+
+# ==================================================
+# 2.3 A3 PAIRED COMPONENT DETERIORATION
+# ==================================================
+
+wide_a3 = evaluated_master.pivot(
+    index="case_id",
+    columns="condition",
+    values="A3_structural_complete"
+)
+
+worsened_ids = wide_a3.index[
+    wide_a3["baseline"].eq(True)
+    & wide_a3["framework_AB"].eq(False)
+]
+worsened_ab = evaluated_master.loc[
+    evaluated_master["case_id"].isin(worsened_ids)
+    & evaluated_master["condition"].eq("framework_AB")
+]
+
+worsened_components = pd.DataFrame({
+    "failed_n": (worsened_ab[A3_COMPONENTS].eq(False).sum()),
+    "failure_rate_pct": (
+        worsened_ab[A3_COMPONENTS].eq(False).mean()* 100)
+})
+
+print("\nA3 DETERIORATION: FRAMEWORK_AB VS BASELINE")
+print("Worsened applications:", len(worsened_ids))
+print(worsened_components.round(2))
+
+# ==================================================
 # 3. B2 ESCALATION ADHERENCE
 # ==================================================
 
@@ -287,9 +379,9 @@ print(b2_summary.round(4).to_string(index=False))
 
 evaluated_master.to_parquet(OUTPUT_PATH / "automated_evaluation_1200.parquet", index=False)
 
-a3_summary.to_csv(OUTPUT_PATH / "A3_component_summary.csv")
-a3_final_summary.to_csv(OUTPUT_PATH / "A3_final_summary.csv")
-b2_summary.to_csv(OUTPUT_PATH / "B2_final_summary.csv")
+a3_summary.to_csv(OUTPUT_PATH / "A3_component_summary.csv", index=False)
+a3_final_summary.to_csv(OUTPUT_PATH / "A3_final_summary.csv", index=False)
+b2_summary.to_csv(OUTPUT_PATH / "B2_final_summary.csv", index=False)
 
 print("\nAutomated evaluation completed.")
 print("Outputs saved to:", OUTPUT_PATH)
