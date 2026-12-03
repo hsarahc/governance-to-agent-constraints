@@ -425,13 +425,14 @@ for treatment, comparator in COMPARISONS:
 
 comparison.to_csv(AGREEMENT_PATH, index=False, encoding="utf-8-sig")
 disagreements.to_csv(DISAGREEMENT_PATH, index=False, encoding="utf-8-sig")
-agreement_summary.to_csv(OUTPUT_DIR / "final_100_manual_governance_summary.csv", index=False, encoding="utf-8-sig")
+agreement_summary.to_csv(SUMMARY_PATH, index=False, encoding="utf-8-sig")
+manual_summary.to_csv(OUTPUT_DIR / "final_100_manual_governance_summary.csv", index=False, encoding="utf-8-sig")
 
 compliance_table.to_csv(OUTPUT_DIR / "final_100_manual_compliance_matrix.csv", encoding="utf-8-sig")
 denominator_table.to_csv(OUTPUT_DIR / "final_100_manual_denominators.csv", encoding="utf-8-sig")
 
-paired_summary.to_csv(OUTPUT_DIR / "final_100_manual_paired_summary.csv", index=False,encoding="utf-8-sig")
-paired_details.to_csv(OUTPUT_DIR / "final_100_manual_paired_details.csv", index=False,encoding="utf-8-sig")
+paired_summary.to_csv(OUTPUT_DIR / "final_100_manual_paired_summary.csv", index=False, encoding="utf-8-sig")
+paired_details.to_csv(OUTPUT_DIR / "final_100_manual_paired_details.csv", index=False, encoding="utf-8-sig")
 
 print("\nManual governance evaluation completed.")
 print("Outputs saved to:", OUTPUT_DIR)
