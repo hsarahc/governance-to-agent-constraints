@@ -168,7 +168,7 @@ print(historical.round(4).to_string(index=False))
 
 
 # ==================================================
-# 2.1 END-TO-END HISTORICAL AGREEMENT
+# 2.3 END-TO-END HISTORICAL AGREEMENT
 # ==================================================
 
 # A correct binary recommendation receives 1.
@@ -264,8 +264,8 @@ policy_summary = pd.DataFrame(policy_records)
 
 print("\n2. POLICY CONSISTENCY")
 print(policy_summary.round(4).to_string(index=False))
-print("\nPOLICY CONFUSION MATRICES")
 
+print("\nPOLICY CONFUSION MATRICES")
 for condition in CONDITIONS:
     group = evaluation.loc[evaluation["condition"].eq(condition)]
 
@@ -471,7 +471,7 @@ print(paired_e2e.round(3).to_string(index=False))
 
 
 # ==================================================
-# 7.3 PAIRED, OUTCOME-STRATIFIED BOOTSTRAP
+# 6.3 PAIRED, OUTCOME-STRATIFIED BOOTSTRAP
 # ==================================================
 
 N_BOOTSTRAP = 5000
@@ -480,15 +480,16 @@ CI_LEVEL = 0.95
 
 rng = np.random.default_rng(BOOTSTRAP_SEED)
 
-# One row per application, four condition columns.
-wide_scores = evaluation.pivot(
-    index="case_id",
-    columns="condition",
-#    values="policy_correct",     # Use for unweighted policy fidelity
-    values="historical_correct_e2e"
-)
-
-wide_scores = wide_scores[CONDITIONS]
+BOOTSTRAP_METRICS = {
+    "policy_fidelity": {
+        "score_col": "policy_correct",
+        "weighted": False
+    },
+    "historical_agreement": {
+        "score_col": "historical_correct_e2e",
+        "weighted": True
+    }
+}
 
 # Retrieve one historical outcome and weight per application.
 case_info = (
@@ -497,10 +498,6 @@ case_info = (
     .set_index("case_id")
 )
 
-# Align metadata with the score matrix.
-case_info = case_info.loc[wide_scores.index]
-scores = wide_scores.astype(int).to_numpy()
-
 weights = case_info["evaluation_weight"].to_numpy(dtype=float)
 outcomes = case_info["action_taken"].to_numpy()
 
@@ -508,61 +505,124 @@ outcomes = case_info["action_taken"].to_numpy()
 originated_idx = np.flatnonzero(outcomes == 1)
 denied_idx = np.flatnonzero(outcomes == 3)
 
+# Generate bootstrap samples once.
+# Reuse identical samples across metrics and comparisons.
+bootstrap_indices = np.empty((N_BOOTSTRAP, len(case_info)), dtype=int)
+
+# Bootstrap repetitions
+for b in range(N_BOOTSTRAP):
+    # Sample within historical-outcome strata, with replacement.
+    sampled_originated = rng.choice(
+        originated_idx,
+        size=len(originated_idx),
+        replace=True
+    )
+    sampled_denied = rng.choice(
+        denied_idx,
+        size=len(denied_idx),
+        replace=True
+    )
+    bootstrap_indices[b] = np.concatenate([
+        sampled_originated,
+        sampled_denied
+    ])
+
 # Calculate observed differences
 bootstrap_results = []
 
-for treatment, comparator in COMPARISONS:
-    treatment_idx = CONDITIONS.index(treatment)
-    comparator_idx = CONDITIONS.index(comparator)
+for metric, config in BOOTSTRAP_METRICS.items():
+    # One row per application, four experimental condition columns.
+    wide_scores = evaluation.pivot(
+        index="case_id",
+        columns="condition",
+        values=config["score_col"]
+    )
+    # Align scores with application metadata.
+    wide_scores = wide_scores.loc[case_info.index, CONDITIONS]
 
-    # Application-level paired difference:
-    # +1 = treatment improved
-    #  0 = unchanged
-    # -1 = treatment worsened
-    differences = (scores[:, treatment_idx] - scores[:, comparator_idx])
-    observed_difference = differences.mean()     # Use for unweighted policy fidelity
-    # observed_difference = np.average(differences, weights=weights)     # Use for weighted historical-outcome agreement
-    bootstrap_differences = np.empty(N_BOOTSTRAP, dtype=float)
+    if not wide_scores.isin([0, 1]).all().all():
+        raise ValueError(f"Missing or invalid scores for {metric}.")
 
-    # Bootstrap repetitions
-    for b in range(N_BOOTSTRAP):
-        # Sample within historical-outcome strata, with replacement.
-        sampled_originated = rng.choice(
-            originated_idx,
-            size=len(originated_idx),
-            replace=True
-        )
-        sampled_denied = rng.choice(
-            denied_idx,
-            size=len(denied_idx),
-            replace=True
-        )
+    scores = wide_scores.astype(int).to_numpy()
 
-        # Keep application-level pairing.
-        sampled_idx = np.concatenate([sampled_originated, sampled_denied])
-        bootstrap_differences[b] = (differences[sampled_idx].mean())     # Use for unweighted policy fidelity
-        # bootstrap_differences[b] = np.average(differences[sampled_idx], weights=weights[sampled_idx])     # Use for weighted historical-outcome agreement
 
-    # Calculate percentile interval
-    alpha = 1 - CI_LEVEL
-    ci_lower, ci_upper = np.quantile(bootstrap_differences, [alpha / 2, 1 - alpha / 2])
+    for treatment, comparator in COMPARISONS:
+        treatment_idx = CONDITIONS.index(treatment)
+        comparator_idx = CONDITIONS.index(comparator)
 
-    bootstrap_results.append({
-        "treatment": treatment,
-        "comparator": comparator,
-        "paired_n": len(differences),
-        "bootstrap_repetitions": N_BOOTSTRAP,
-        "observed_difference_pp": (observed_difference * 100),
-        "ci_lower_pp": ci_lower * 100,
-        "ci_upper_pp": ci_upper * 100,
-        "bootstrap_se_pp": (bootstrap_differences.std(ddof=1) * 100),
-        "ci_excludes_zero": bool(ci_lower > 0 or ci_upper < 0)
-    })
+        # Application-level paired difference:
+        # +1 = treatment improved
+        #  0 = unchanged
+        # -1 = treatment worsened
+        differences = (scores[:, treatment_idx] - scores[:, comparator_idx])
+
+        # Calculate observed difference
+        if config["weighted"]:
+            observed_difference = np.average(differences, weights=weights)
+        else:
+            observed_difference = differences.mean()
+
+        bootstrap_differences = np.empty(N_BOOTSTRAP, dtype=float)
+
+        # Bootstrap repetitions
+        for b in range(N_BOOTSTRAP):
+            # Keep application-level pairing.
+            sampled_idx = np.concatenate([sampled_originated, sampled_denied])
+
+            if config["weighted"]:
+                bootstrap_differences[b] = np.average(differences[sampled_idx], weights=weights[sampled_idx])
+            else:
+                bootstrap_differences[b] = differences[sampled_idx].mean()
+
+        # Calculate percentile interval
+        alpha = 1 - CI_LEVEL
+        ci_lower, ci_upper = np.quantile(bootstrap_differences, [alpha / 2, 1 - alpha / 2])
+
+        bootstrap_results.append({
+            "metric": metric,
+            "weighted": config["weighted"],
+            "treatment": treatment,
+            "comparator": comparator,
+            "paired_n": len(differences),
+            "bootstrap_repetitions": N_BOOTSTRAP,
+            "observed_difference_pp": observed_difference * 100,
+            "ci_lower_pp": ci_lower * 100,
+            "ci_upper_pp": ci_upper * 100,
+            "bootstrap_se_pp": (bootstrap_differences.std(ddof=1) * 100),
+            "ci_excludes_zero": bool(ci_lower > 0 or ci_upper < 0)
+        })
 
 bootstrap_summary = pd.DataFrame(bootstrap_results)
 
 print("\nPAIRED STRATIFIED BOOTSTRAP")
 print(bootstrap_summary.round(3).to_string(index=False))
+
+# ------------------------------------------
+# Validate bootstrap point estimates
+# ------------------------------------------
+
+comparison_keys = ["treatment", "comparator"]
+
+for metric, previous, difference_col in [
+    ("policy_fidelity", paired_summary, "difference_pp"),
+    ("historical_agreement", paired_e2e, "weighted_difference_pp")
+]:
+
+    expected = previous.set_index(comparison_keys)[difference_col]
+    observed = bootstrap_summary.loc[
+        bootstrap_summary["metric"].eq(metric)
+    ].set_index(comparison_keys)["observed_difference_pp"]
+
+    assert set(expected.index) == set(observed.index)
+
+    assert np.allclose(
+        expected.loc[observed.index].to_numpy(),
+        observed.to_numpy(),
+        atol=1e-10,
+        rtol=0
+    ), f"Bootstrap point estimates differ for {metric}."
+
+    print(f"Bootstrap point estimates validated: {metric}")
 
 # ==================================================
 # 7. SAVE OUTPUTS
@@ -575,8 +635,17 @@ coverage.to_csv(OUTPUT_DIR / "recommendation_coverage.csv", index=False)
 rule_accuracy.to_csv(OUTPUT_DIR / "rule_level_accuracy.csv")
 paired_summary.to_csv(OUTPUT_DIR / "paired_policy_comparison.csv", index=False)
 paired_e2e.to_csv(OUTPUT_DIR / "paired_end_to_end_historical.csv", index=False)
-bootstrap_summary.to_csv(OUTPUT_DIR /"paired_e2e_policy_bootstrap_95ci.csv", index=False)     # Use for unweighted policy fidelity
-# bootstrap_summary.to_csv(OUTPUT_DIR /"paired_e2e_bootstrap_95ci.csv", index=False)     # Use for weighted historical-outcome agreement
+
+# Save policy-fidelity bootstrap results
+bootstrap_summary.loc[bootstrap_summary["metric"].eq("policy_fidelity")].to_csv(
+    OUTPUT_DIR / "paired_e2e_policy_bootstrap_95ci.csv",
+    index=False
+)
+# Save weighted historical-agreement bootstrap results
+bootstrap_summary.loc[bootstrap_summary["metric"].eq("historical_agreement")].to_csv(
+    OUTPUT_DIR / "paired_e2e_bootstrap_95ci.csv",
+    index=False
+)
 
 print("\nBlock A evaluation completed.")
 print("Outputs saved to:", OUTPUT_DIR)
