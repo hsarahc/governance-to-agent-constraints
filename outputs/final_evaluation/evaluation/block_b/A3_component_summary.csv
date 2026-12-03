@@ -1,5 +1,5 @@
-condition,A3_outcome_recorded,A3_rule_trace_complete,A3_input_fields_complete,A3_rule_ids_complete,A3_limitations_documented,A3_structural_complete
-baseline,1.0,0.9075,0.865,0.8733,1.0,0.8333
-framework_A,1.0,0.9292,0.8917,0.8783,1.0,0.845
-framework_AB,1.0,0.9258,0.8383,0.8867,1.0,0.8008
-framework_B,1.0,0.94,0.8692,0.9125,1.0,0.8492
+A3_outcome_recorded,A3_rule_trace_complete,A3_input_fields_complete,A3_rule_ids_complete,A3_limitations_documented,A3_structural_complete
+1.0,0.9075,0.865,0.8733,1.0,0.8333
+1.0,0.9292,0.8917,0.8783,1.0,0.845
+1.0,0.9258,0.8383,0.8867,1.0,0.8008
+1.0,0.94,0.8692,0.9125,1.0,0.8492

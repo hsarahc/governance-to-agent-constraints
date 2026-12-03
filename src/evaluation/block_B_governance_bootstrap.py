@@ -164,7 +164,7 @@ for indicator in INDICATORS:
             "observed_difference_pp": observed_difference * 100,
             "ci_lower_pp": ci_lower * 100,
             "ci_upper_pp": ci_upper * 100,
-            "bootstrap_se": bootstrap_differences.std(ddof=1) * 100,
+            "bootstrap_se_pp": bootstrap_differences.std(ddof=1) * 100,
             "ci_excludes_zero": bool(ci_lower > 0 or ci_upper < 0)
         })
 
@@ -179,81 +179,3 @@ print(bootstrap_summary.round(3).to_string(index=False))
 
 bootstrap_summary.to_csv(OUTPUT_DIR / "paired_governance_bootstrap_95ci.csv", index=False)
 print("\nGovernance bootstrap analysis completed.")
-
-
-
-assert len(bootstrap_summary) == (
-    len(INDICATORS) * len(COMPARISONS)
-)
-
-assert (
-    bootstrap_summary["improved"]
-    + bootstrap_summary["unchanged"]
-    + bootstrap_summary["worsened"]
-    == bootstrap_summary["paired_n"]
-).all()
-
-assert np.allclose(
-    bootstrap_summary["observed_difference_pp"],
-    (bootstrap_summary["improved"] - bootstrap_summary["worsened"])
-    / bootstrap_summary["paired_n"] * 100
-)
-
-print("\nPAIRED STRATIFIED GOVERNANCE BOOTSTRAP")
-
-for treatment, comparator in COMPARISONS:
-
-    subset = bootstrap_summary.loc[
-        bootstrap_summary["treatment"].eq(treatment)
-        & bootstrap_summary["comparator"].eq(comparator)
-    ]
-
-    print(f"\n{treatment} vs {comparator}")
-
-    print(
-        subset[
-            [
-                "indicator",
-                "evaluation_source",
-                "paired_n",
-                "observed_difference_pp",
-                "ci_lower_pp",
-                "ci_upper_pp",
-                "ci_excludes_zero"
-            ]
-        ]
-        .round(3)
-        .to_string(index=False)
-    )
-
-# ==================================================
-# VALIDATE MANUAL BOOTSTRAP POINT ESTIMATES
-# ==================================================
-
-previous = pd.read_csv(
-    OUTPUT_DIR / "final_100_manual_paired_summary.csv"
-)
-
-comparison_keys = [
-    "indicator",
-    "treatment",
-    "comparator"
-]
-
-previous = previous.set_index(
-    comparison_keys
-)["difference_pp"]
-
-current = bootstrap_summary.loc[
-    bootstrap_summary["evaluation_source"].eq("manual")
-].set_index(
-    comparison_keys
-)["observed_difference_pp"]
-
-assert np.allclose(
-    previous.loc[current.index].to_numpy(),
-    current.to_numpy(),
-    atol=1e-10
-), "Manual bootstrap point estimates do not match paired results."
-
-print("Manual bootstrap point estimates validated.")

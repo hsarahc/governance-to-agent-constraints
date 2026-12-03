@@ -1,4 +1,4 @@
-indicator,evaluation_source,stratification,treatment,comparator,paired_n,improved,unchanged,worsened,bootstrap_repetitions,observed_difference_pp,ci_lower_pp,ci_upper_pp,bootstrap_se,ci_excludes_zero
+indicator,evaluation_source,stratification,treatment,comparator,paired_n,improved,unchanged,worsened,bootstrap_repetitions,observed_difference_pp,ci_lower_pp,ci_upper_pp,bootstrap_se_pp,ci_excludes_zero
 A1,manual,selection_group,framework_A,baseline,100,94,6,0,5000,94.0,89.0,98.0,2.280666492043406,True
 A1,manual,selection_group,framework_B,baseline,100,0,100,0,5000,0.0,0.0,0.0,0.0,False
 A1,manual,selection_group,framework_AB,baseline,100,97,3,0,5000,97.0,94.0,100.0,1.6038204039036286,True
