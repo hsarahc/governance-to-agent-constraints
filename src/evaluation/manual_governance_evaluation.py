@@ -80,12 +80,12 @@ if missing:
 
 manual = manual.rename(columns=COLUMN_MAP)
 manual = manual[KEY_COLS + MANUAL_SCORE_COLS].copy()
-manual["case_id"] = manual["case_id"].astaype(str).str.strip()
+manual["case_id"] = manual["case_id"].astype(str).str.strip()
 
 # Normalize experimental conditions
 manual["condition"] = (
     manual["condition"]
-    .astaype(str)
+    .astype(str)
     .str.strip()
     .str.lower()
     .map(CONDITION_MAP)
@@ -163,12 +163,12 @@ comparison = comparison.drop(columns="_merge")
 # B3 is NA when no follow-up is required.
 
 invalid_b3 = (
-    (manual["review_required"].eq(False) & ~manual["B3_manual_NA"])
-    | (manual["review_required"].eq(True) & manual["B3_manual_NA"])
+    (comparison["review_required"].eq(False) & ~comparison["B3_manual_NA"])
+    | (comparison["review_required"].eq(True) & comparison["B3_manual_NA"])
 )
 
 if invalid_b3.any():
-    print(manual.loc[invalid_b3, KEY_COLS + ["review_required", "B3_manual"]])
+    print(comparison.loc[invalid_b3, KEY_COLS + ["review_required", "B3_manual"]])
 
     raise ValueError("B3 applicability does not match the governance reference.")
 
@@ -187,10 +187,11 @@ for indicator in ["A3", "B2"]:
         comparison[manual_col].eq(comparison[automated_col])
         & comparison[manual_col].notna()
     )
-    comparison["any_disagreement"] = (
-        (comparison["A3_manual"].notna() & ~comparison["A3_agreement"])
-        | (comparison["B2_manual"].notna() & ~comparison["B2_agreement"])
-    )
+
+comparison["any_disagreement"] = (
+    (comparison["A3_manual"].notna() & ~comparison["A3_agreement"])
+    | (comparison["B2_manual"].notna() & ~comparison["B2_agreement"])
+)
 
 def agreement_statistics(group, indicator):
     manual_col = f"{indicator}_manual"
