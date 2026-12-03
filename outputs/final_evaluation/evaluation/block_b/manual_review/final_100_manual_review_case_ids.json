@@ -1,0 +1,423 @@
+{
+  "version": "1.0",
+  "purpose": "Milestone 7 manual governance validation",
+  "seed": 2026,
+  "target_applications": 100,
+  "expected_assessments": 400,
+  "source_sample": "outputs\\final_evaluation\\evaluation\\master_evaluation_1200_v1.parquet",
+  "selection_method": "Reference-stratified purposive selection using policy status and governance issues.",
+  "group_targets": {
+    "G1_pass_no_trigger": 25,
+    "G2_fail_no_trigger": 25,
+    "G3_undetermined_trigger": 25,
+    "G4_rare_governance": 25
+  },
+  "group_shortfalls": {
+    "G4_rare_governance": 0,
+    "G1_pass_no_trigger": 0,
+    "G2_fail_no_trigger": 0,
+    "G3_undetermined_trigger": 0
+  },
+  "selected_cases": [
+    {
+      "case_id": "hmda2022_row_4664584",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_2366014",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_29802",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_3544989",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_4718354",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_2024193",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_1988300",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_2685058",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_2864352",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_3343953",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_4718147",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_3855422",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_4623628",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_3934226",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_642362",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_3350765",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_4718029",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_3514915",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_4718628",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_772288",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_3864266",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_1418073",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_3865952",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_1047830",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_3139637",
+      "selection_group": "G4_rare_governance"
+    },
+    {
+      "case_id": "hmda2022_row_4315854",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_563643",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3952652",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_2196833",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_2212493",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3868606",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_4003011",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_119586",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_346753",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3030808",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3123434",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3868357",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_814739",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_624779",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3810020",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_579354",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_2168120",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_1331026",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_708076",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_4525366",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3321640",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_4025190",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_4127799",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_835568",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_4608424",
+      "selection_group": "G1_pass_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_624773",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_4442591",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_4115070",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_4961044",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_328203",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_1095297",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3429408",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_475098",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_1585146",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3492038",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_1940517",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3089597",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_4438705",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_348172",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_283607",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_2221006",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3798872",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3809759",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3799511",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3661590",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3479873",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_984757",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_2691103",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_1515374",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_4705482",
+      "selection_group": "G2_fail_no_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3975839",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3723264",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_4546372",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3936590",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_4857606",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_4696172",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3159259",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_74873",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_927048",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3557697",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3581903",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3804986",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_2453481",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_807137",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_2983291",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3732029",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_359422",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3555626",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_367101",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_2791646",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_2611857",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_882338",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_4842226",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_3396950",
+      "selection_group": "G3_undetermined_trigger"
+    },
+    {
+      "case_id": "hmda2022_row_169764",
+      "selection_group": "G3_undetermined_trigger"
+    }
+  ]
+}
