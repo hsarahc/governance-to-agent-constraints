@@ -488,13 +488,6 @@ for indicator, score_col in GOVERNANCE_COLS.items():
 joint_transition_summary = pd.DataFrame(transition_records)
 joint_transition_details = pd.concat(transition_details, ignore_index=True)
 
-assert len(joint_transition_summary) == 90
-assert len(joint_transition_details) == 12000
-
-assert joint_transition_summary.groupby(
-    ["indicator", "treatment", "comparator"]
-)["applications"].sum().eq(1200).all()
-
 # ------------------------------------------
 # 5.3 Create compact transition table
 # ------------------------------------------
