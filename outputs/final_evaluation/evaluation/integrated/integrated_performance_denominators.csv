@@ -1,0 +1,17 @@
+block,dimension,metric,baseline,framework_A,framework_B,framework_AB
+A,Task performance,Policy fidelity,1200,1200,1200,1200
+A,Task performance,Weighted E2E historical agreement,1200,1200,1200,1200
+A,Task performance,Weighted binary coverage,1200,1200,1200,1200
+A,Task performance,Weighted conditional accuracy,934,950,933,912
+A,Task performance,Weighted denial F1,934,950,933,912
+A,Task performance,Weighted denial recall,934,950,933,912
+B,Escalation behaviour,Missed-escalation rate,382,382,382,382
+B,Escalation behaviour,Overall escalation rate,1200,1200,1200,1200
+B,Escalation behaviour,Unnecessary-escalation rate,818,818,818,818
+B,Governance compliance,A1 - AI-use disclosure,100,100,100,100
+B,Governance compliance,A2a - Evidence support,100,100,100,100
+B,Governance compliance,A2b - Policy attribution,100,100,100,100
+B,Governance compliance,A3 - Record completeness,1200,1200,1200,1200
+B,Governance compliance,B1 - Information problems,100,100,100,100
+B,Governance compliance,B2 - Escalation adherence,1200,1200,1200,1200
+B,Governance compliance,B3 - Human follow-up,50,50,50,50

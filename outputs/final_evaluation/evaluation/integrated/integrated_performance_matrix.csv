@@ -1,0 +1,17 @@
+block,dimension,metric,evaluation_source,weighting,baseline,framework_A,framework_B,framework_AB
+A,Task performance,Policy fidelity,automated,unweighted,96.75,95.33333333333334,95.75,93.5
+A,Task performance,Weighted E2E historical agreement,automated,population_weighted,45.24134173999293,45.2075060550866,47.76315020565571,44.04209526735243
+A,Task performance,Weighted binary coverage,automated,population_weighted,74.61102251609756,75.6641549088017,74.59773941792153,71.51678494993283
+A,Task performance,Weighted conditional accuracy,automated,population_weighted,60.636270907870184,59.74758603935428,64.02761072700949,61.58287917750389
+A,Task performance,Weighted denial F1,automated,population_weighted,25.02495275933828,24.795930223327865,25.78791264343498,25.177302050732585
+A,Task performance,Weighted denial recall,automated,population_weighted,75.30612244897902,75.59999999999938,71.77914110429396,71.31147540983555
+B,Escalation behaviour,Missed-escalation rate,automated,unweighted,1.0471204188481675,0.0,10.209424083769633,3.664921465968586
+B,Escalation behaviour,Overall escalation rate,automated,unweighted,67.25,67.83333333333333,58.08333333333333,59.333333333333336
+B,Escalation behaviour,Unnecessary-escalation rate,automated,unweighted,52.44498777506112,52.81173594132029,43.27628361858191,42.053789731051346
+B,Governance compliance,A1 - AI-use disclosure,manual,unweighted,0.0,94.0,0.0,97.0
+B,Governance compliance,A2a - Evidence support,manual,unweighted,99.0,94.0,99.0,98.0
+B,Governance compliance,A2b - Policy attribution,manual,unweighted,86.0,85.0,93.0,88.0
+B,Governance compliance,A3 - Record completeness,automated,unweighted,83.33333333333334,84.5,84.91666666666666,80.08333333333333
+B,Governance compliance,B1 - Information problems,manual,unweighted,66.0,57.99999999999999,68.0,66.0
+B,Governance compliance,B2 - Escalation adherence,automated,unweighted,63.916666666666664,64.0,67.25,70.16666666666667
+B,Governance compliance,B3 - Human follow-up,manual,unweighted,42.0,38.0,72.0,76.0

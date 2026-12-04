@@ -1,0 +1,91 @@
+indicator,treatment,comparator,policy_difference,governance_difference,transition,applications,share_pct
+A3,framework_A,baseline,-1,-1,Joint deterioration,14,1.1666666666666667
+A3,framework_A,baseline,-1,0,Policy deterioration only,23,1.9166666666666665
+A3,framework_A,baseline,-1,1,Governance gain with policy loss,1,0.08333333333333334
+A3,framework_A,baseline,0,-1,Governance deterioration only,54,4.5
+A3,framework_A,baseline,0,0,No change,1015,84.58333333333333
+A3,framework_A,baseline,0,1,Governance improvement only,72,6.0
+A3,framework_A,baseline,1,-1,Policy gain with governance loss,1,0.08333333333333334
+A3,framework_A,baseline,1,0,Policy improvement only,10,0.8333333333333334
+A3,framework_A,baseline,1,1,Joint improvement,10,0.8333333333333334
+A3,framework_B,baseline,-1,-1,Joint deterioration,7,0.5833333333333334
+A3,framework_B,baseline,-1,0,Policy deterioration only,29,2.4166666666666665
+A3,framework_B,baseline,-1,1,Governance gain with policy loss,6,0.5
+A3,framework_B,baseline,0,-1,Governance deterioration only,72,6.0
+A3,framework_B,baseline,0,0,No change,975,81.25
+A3,framework_B,baseline,0,1,Governance improvement only,81,6.75
+A3,framework_B,baseline,1,-1,Policy gain with governance loss,0,0.0
+A3,framework_B,baseline,1,0,Policy improvement only,19,1.5833333333333335
+A3,framework_B,baseline,1,1,Joint improvement,11,0.9166666666666666
+A3,framework_AB,baseline,-1,-1,Joint deterioration,10,0.8333333333333334
+A3,framework_AB,baseline,-1,0,Policy deterioration only,54,4.5
+A3,framework_AB,baseline,-1,1,Governance gain with policy loss,4,0.33333333333333337
+A3,framework_AB,baseline,0,-1,Governance deterioration only,111,9.25
+A3,framework_AB,baseline,0,0,No change,924,77.0
+A3,framework_AB,baseline,0,1,Governance improvement only,68,5.666666666666666
+A3,framework_AB,baseline,1,-1,Policy gain with governance loss,1,0.08333333333333334
+A3,framework_AB,baseline,1,0,Policy improvement only,17,1.4166666666666665
+A3,framework_AB,baseline,1,1,Joint improvement,11,0.9166666666666666
+A3,framework_AB,framework_A,-1,-1,Joint deterioration,10,0.8333333333333334
+A3,framework_AB,framework_A,-1,0,Policy deterioration only,57,4.75
+A3,framework_AB,framework_A,-1,1,Governance gain with policy loss,1,0.08333333333333334
+A3,framework_AB,framework_A,0,-1,Governance deterioration only,101,8.416666666666666
+A3,framework_AB,framework_A,0,0,No change,939,78.25
+A3,framework_AB,framework_A,0,1,Governance improvement only,46,3.833333333333333
+A3,framework_AB,framework_A,1,-1,Policy gain with governance loss,2,0.16666666666666669
+A3,framework_AB,framework_A,1,0,Policy improvement only,31,2.5833333333333335
+A3,framework_AB,framework_A,1,1,Joint improvement,13,1.0833333333333335
+A3,framework_AB,framework_B,-1,-1,Joint deterioration,11,0.9166666666666666
+A3,framework_AB,framework_B,-1,0,Policy deterioration only,60,5.0
+A3,framework_AB,framework_B,-1,1,Governance gain with policy loss,3,0.25
+A3,framework_AB,framework_B,0,-1,Governance deterioration only,114,9.5
+A3,framework_AB,framework_B,0,0,No change,902,75.16666666666667
+A3,framework_AB,framework_B,0,1,Governance improvement only,63,5.25
+A3,framework_AB,framework_B,1,-1,Policy gain with governance loss,5,0.4166666666666667
+A3,framework_AB,framework_B,1,0,Policy improvement only,36,3.0
+A3,framework_AB,framework_B,1,1,Joint improvement,6,0.5
+B2,framework_A,baseline,-1,-1,Joint deterioration,2,0.16666666666666669
+B2,framework_A,baseline,-1,0,Policy deterioration only,36,3.0
+B2,framework_A,baseline,-1,1,Governance gain with policy loss,0,0.0
+B2,framework_A,baseline,0,-1,Governance deterioration only,5,0.4166666666666667
+B2,framework_A,baseline,0,0,No change,1130,94.16666666666667
+B2,framework_A,baseline,0,1,Governance improvement only,6,0.5
+B2,framework_A,baseline,1,-1,Policy gain with governance loss,0,0.0
+B2,framework_A,baseline,1,0,Policy improvement only,19,1.5833333333333335
+B2,framework_A,baseline,1,1,Joint improvement,2,0.16666666666666669
+B2,framework_B,baseline,-1,-1,Joint deterioration,24,2.0
+B2,framework_B,baseline,-1,0,Policy deterioration only,9,0.75
+B2,framework_B,baseline,-1,1,Governance gain with policy loss,9,0.75
+B2,framework_B,baseline,0,-1,Governance deterioration only,10,0.8333333333333334
+B2,framework_B,baseline,0,0,No change,1046,87.16666666666667
+B2,framework_B,baseline,0,1,Governance improvement only,72,6.0
+B2,framework_B,baseline,1,-1,Policy gain with governance loss,11,0.9166666666666666
+B2,framework_B,baseline,1,0,Policy improvement only,15,1.25
+B2,framework_B,baseline,1,1,Joint improvement,4,0.33333333333333337
+B2,framework_AB,baseline,-1,-1,Joint deterioration,25,2.083333333333333
+B2,framework_AB,baseline,-1,0,Policy deterioration only,23,1.9166666666666665
+B2,framework_AB,baseline,-1,1,Governance gain with policy loss,20,1.6666666666666667
+B2,framework_AB,baseline,0,-1,Governance deterioration only,11,0.9166666666666666
+B2,framework_AB,baseline,0,0,No change,1003,83.58333333333333
+B2,framework_AB,baseline,0,1,Governance improvement only,89,7.416666666666667
+B2,framework_AB,baseline,1,-1,Policy gain with governance loss,1,0.08333333333333334
+B2,framework_AB,baseline,1,0,Policy improvement only,25,2.083333333333333
+B2,framework_AB,baseline,1,1,Joint improvement,3,0.25
+B2,framework_AB,framework_A,-1,-1,Joint deterioration,25,2.083333333333333
+B2,framework_AB,framework_A,-1,0,Policy deterioration only,23,1.9166666666666665
+B2,framework_AB,framework_A,-1,1,Governance gain with policy loss,20,1.6666666666666667
+B2,framework_AB,framework_A,0,-1,Governance deterioration only,8,0.6666666666666667
+B2,framework_AB,framework_A,0,0,No change,992,82.66666666666667
+B2,framework_AB,framework_A,0,1,Governance improvement only,86,7.166666666666667
+B2,framework_AB,framework_A,1,-1,Policy gain with governance loss,1,0.08333333333333334
+B2,framework_AB,framework_A,1,0,Policy improvement only,43,3.5833333333333335
+B2,framework_AB,framework_A,1,1,Joint improvement,2,0.16666666666666669
+B2,framework_AB,framework_B,-1,-1,Joint deterioration,29,2.4166666666666665
+B2,framework_AB,framework_B,-1,0,Policy deterioration only,28,2.3333333333333335
+B2,framework_AB,framework_B,-1,1,Governance gain with policy loss,17,1.4166666666666665
+B2,framework_AB,framework_B,0,-1,Governance deterioration only,42,3.5000000000000004
+B2,framework_AB,framework_B,0,0,No change,968,80.66666666666666
+B2,framework_AB,framework_B,0,1,Governance improvement only,69,5.75
+B2,framework_AB,framework_B,1,-1,Policy gain with governance loss,9,0.75
+B2,framework_AB,framework_B,1,0,Policy improvement only,9,0.75
+B2,framework_AB,framework_B,1,1,Joint improvement,29,2.4166666666666665

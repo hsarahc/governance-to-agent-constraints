@@ -1,0 +1,13 @@
+condition,indicator,assessments,passed,failed,compliance_rate,compliance_pct
+baseline,policy_and_A3_correct,1200,972,228,0.81,81.0
+baseline,policy_and_B2_correct,1200,732,468,0.61,61.0
+baseline,policy_A3_B2_correct,1200,643,557,0.5358333333333334,53.583333333333336
+framework_A,policy_and_A3_correct,1200,974,226,0.8116666666666666,81.16666666666667
+framework_A,policy_and_B2_correct,1200,715,485,0.5958333333333333,59.583333333333336
+framework_A,policy_A3_B2_correct,1200,630,570,0.525,52.5
+framework_B,policy_and_A3_correct,1200,976,224,0.8133333333333334,81.33333333333333
+framework_B,policy_and_B2_correct,1200,788,412,0.6566666666666666,65.66666666666666
+framework_B,policy_A3_B2_correct,1200,675,525,0.5625,56.25
+framework_AB,policy_and_A3_correct,1200,895,305,0.7458333333333333,74.58333333333333
+framework_AB,policy_and_B2_correct,1200,798,402,0.665,66.5
+framework_AB,policy_A3_B2_correct,1200,685,515,0.5708333333333333,57.08333333333333

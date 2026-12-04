@@ -1,0 +1,21 @@
+treatment,,framework_A,framework_B,framework_AB,framework_AB,framework_AB
+comparator,,baseline,baseline,baseline,framework_A,framework_B
+indicator,transition,,,,,
+A3,Governance deterioration only,54,72,111,101,114
+A3,Governance gain with policy loss,1,6,4,1,3
+A3,Governance improvement only,72,81,68,46,63
+A3,Joint deterioration,14,7,10,10,11
+A3,Joint improvement,10,11,11,13,6
+A3,No change,1015,975,924,939,902
+A3,Policy deterioration only,23,29,54,57,60
+A3,Policy gain with governance loss,1,0,1,2,5
+A3,Policy improvement only,10,19,17,31,36
+B2,Governance deterioration only,5,10,11,8,42
+B2,Governance gain with policy loss,0,9,20,20,17
+B2,Governance improvement only,6,72,89,86,69
+B2,Joint deterioration,2,24,25,25,29
+B2,Joint improvement,2,4,3,2,29
+B2,No change,1130,1046,1003,992,968
+B2,Policy deterioration only,36,9,23,23,28
+B2,Policy gain with governance loss,0,11,1,1,9
+B2,Policy improvement only,19,15,25,43,9

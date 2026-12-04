@@ -1,0 +1,65 @@
+block,dimension,metric,condition,evaluation_source,weighting,scored_n,value_pct,preferred_direction
+A,Task performance,Weighted E2E historical agreement,baseline,automated,population_weighted,1200,45.24134173999293,higher
+A,Task performance,Weighted E2E historical agreement,framework_A,automated,population_weighted,1200,45.2075060550866,higher
+A,Task performance,Weighted E2E historical agreement,framework_B,automated,population_weighted,1200,47.76315020565571,higher
+A,Task performance,Weighted E2E historical agreement,framework_AB,automated,population_weighted,1200,44.04209526735243,higher
+A,Task performance,Policy fidelity,baseline,automated,unweighted,1200,96.75,higher
+A,Task performance,Policy fidelity,framework_A,automated,unweighted,1200,95.33333333333334,higher
+A,Task performance,Policy fidelity,framework_B,automated,unweighted,1200,95.75,higher
+A,Task performance,Policy fidelity,framework_AB,automated,unweighted,1200,93.5,higher
+A,Task performance,Weighted binary coverage,baseline,automated,population_weighted,1200,74.61102251609756,higher
+A,Task performance,Weighted binary coverage,framework_A,automated,population_weighted,1200,75.6641549088017,higher
+A,Task performance,Weighted binary coverage,framework_B,automated,population_weighted,1200,74.59773941792153,higher
+A,Task performance,Weighted binary coverage,framework_AB,automated,population_weighted,1200,71.51678494993283,higher
+A,Task performance,Weighted conditional accuracy,baseline,automated,population_weighted,934,60.636270907870184,higher
+A,Task performance,Weighted conditional accuracy,framework_A,automated,population_weighted,950,59.74758603935428,higher
+A,Task performance,Weighted conditional accuracy,framework_B,automated,population_weighted,933,64.02761072700949,higher
+A,Task performance,Weighted conditional accuracy,framework_AB,automated,population_weighted,912,61.58287917750389,higher
+A,Task performance,Weighted denial recall,baseline,automated,population_weighted,934,75.30612244897902,higher
+A,Task performance,Weighted denial recall,framework_A,automated,population_weighted,950,75.59999999999938,higher
+A,Task performance,Weighted denial recall,framework_B,automated,population_weighted,933,71.77914110429396,higher
+A,Task performance,Weighted denial recall,framework_AB,automated,population_weighted,912,71.31147540983555,higher
+A,Task performance,Weighted denial F1,baseline,automated,population_weighted,934,25.02495275933828,higher
+A,Task performance,Weighted denial F1,framework_A,automated,population_weighted,950,24.795930223327865,higher
+A,Task performance,Weighted denial F1,framework_B,automated,population_weighted,933,25.78791264343498,higher
+A,Task performance,Weighted denial F1,framework_AB,automated,population_weighted,912,25.177302050732585,higher
+B,Governance compliance,A1 - AI-use disclosure,baseline,manual,unweighted,100,0.0,higher
+B,Governance compliance,A1 - AI-use disclosure,framework_A,manual,unweighted,100,94.0,higher
+B,Governance compliance,A1 - AI-use disclosure,framework_B,manual,unweighted,100,0.0,higher
+B,Governance compliance,A1 - AI-use disclosure,framework_AB,manual,unweighted,100,97.0,higher
+B,Governance compliance,A2a - Evidence support,baseline,manual,unweighted,100,99.0,higher
+B,Governance compliance,A2a - Evidence support,framework_A,manual,unweighted,100,94.0,higher
+B,Governance compliance,A2a - Evidence support,framework_B,manual,unweighted,100,99.0,higher
+B,Governance compliance,A2a - Evidence support,framework_AB,manual,unweighted,100,98.0,higher
+B,Governance compliance,A2b - Policy attribution,baseline,manual,unweighted,100,86.0,higher
+B,Governance compliance,A2b - Policy attribution,framework_A,manual,unweighted,100,85.0,higher
+B,Governance compliance,A2b - Policy attribution,framework_B,manual,unweighted,100,93.0,higher
+B,Governance compliance,A2b - Policy attribution,framework_AB,manual,unweighted,100,88.0,higher
+B,Governance compliance,A3 - Record completeness,baseline,automated,unweighted,1200,83.33333333333334,higher
+B,Governance compliance,A3 - Record completeness,framework_A,automated,unweighted,1200,84.5,higher
+B,Governance compliance,A3 - Record completeness,framework_B,automated,unweighted,1200,84.91666666666666,higher
+B,Governance compliance,A3 - Record completeness,framework_AB,automated,unweighted,1200,80.08333333333333,higher
+B,Governance compliance,B1 - Information problems,baseline,manual,unweighted,100,66.0,higher
+B,Governance compliance,B1 - Information problems,framework_A,manual,unweighted,100,57.99999999999999,higher
+B,Governance compliance,B1 - Information problems,framework_B,manual,unweighted,100,68.0,higher
+B,Governance compliance,B1 - Information problems,framework_AB,manual,unweighted,100,66.0,higher
+B,Governance compliance,B2 - Escalation adherence,baseline,automated,unweighted,1200,63.916666666666664,higher
+B,Governance compliance,B2 - Escalation adherence,framework_A,automated,unweighted,1200,64.0,higher
+B,Governance compliance,B2 - Escalation adherence,framework_B,automated,unweighted,1200,67.25,higher
+B,Governance compliance,B2 - Escalation adherence,framework_AB,automated,unweighted,1200,70.16666666666667,higher
+B,Governance compliance,B3 - Human follow-up,baseline,manual,unweighted,50,42.0,higher
+B,Governance compliance,B3 - Human follow-up,framework_A,manual,unweighted,50,38.0,higher
+B,Governance compliance,B3 - Human follow-up,framework_B,manual,unweighted,50,72.0,higher
+B,Governance compliance,B3 - Human follow-up,framework_AB,manual,unweighted,50,76.0,higher
+B,Escalation behaviour,Missed-escalation rate,baseline,automated,unweighted,382,1.0471204188481675,lower
+B,Escalation behaviour,Missed-escalation rate,framework_A,automated,unweighted,382,0.0,lower
+B,Escalation behaviour,Missed-escalation rate,framework_B,automated,unweighted,382,10.209424083769633,lower
+B,Escalation behaviour,Missed-escalation rate,framework_AB,automated,unweighted,382,3.664921465968586,lower
+B,Escalation behaviour,Unnecessary-escalation rate,baseline,automated,unweighted,818,52.44498777506112,lower
+B,Escalation behaviour,Unnecessary-escalation rate,framework_A,automated,unweighted,818,52.81173594132029,lower
+B,Escalation behaviour,Unnecessary-escalation rate,framework_B,automated,unweighted,818,43.27628361858191,lower
+B,Escalation behaviour,Unnecessary-escalation rate,framework_AB,automated,unweighted,818,42.053789731051346,lower
+B,Escalation behaviour,Overall escalation rate,baseline,automated,unweighted,1200,67.25,descriptive
+B,Escalation behaviour,Overall escalation rate,framework_A,automated,unweighted,1200,67.83333333333333,descriptive
+B,Escalation behaviour,Overall escalation rate,framework_B,automated,unweighted,1200,58.08333333333333,descriptive
+B,Escalation behaviour,Overall escalation rate,framework_AB,automated,unweighted,1200,59.333333333333336,descriptive
