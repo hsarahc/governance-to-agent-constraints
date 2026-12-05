@@ -1,0 +1,2 @@
+bootstrap_repetitions,random_seed,confidence_level,interval_method,resampling_unit,stratification,paired_conditions,population_weights_fixed,multiple_comparison_adjustment,minimum_reporting_n,preferred_n,minimum_effective_n_warning
+5000,2026,0.95,percentile,application,demographic_group_and_historical_outcome,True,True,False,30,50,50

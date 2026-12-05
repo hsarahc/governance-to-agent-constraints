@@ -1,0 +1,121 @@
+subgroup_dimension,subgroup,metric,baseline,framework_A,framework_B,framework_AB
+derived_ethnicity,Hispanic or Latino,A3_structural_completeness,123,123,123,123
+derived_ethnicity,Hispanic or Latino,B2_escalation_adherence,123,123,123,123
+derived_ethnicity,Hispanic or Latino,binary_coverage,123,123,123,123
+derived_ethnicity,Hispanic or Latino,conditional_denial_rate,99,99,95,99
+derived_ethnicity,Hispanic or Latino,conditional_historical_accuracy,99,99,95,99
+derived_ethnicity,Hispanic or Latino,denial_recommendation_rate,123,123,123,123
+derived_ethnicity,Hispanic or Latino,historical_agreement_e2e,123,123,123,123
+derived_ethnicity,Hispanic or Latino,historical_denial_recall,61,63,60,61
+derived_ethnicity,Hispanic or Latino,historical_false_positive_rate,38,36,35,38
+derived_ethnicity,Hispanic or Latino,missed_escalation_rate,41,41,41,41
+derived_ethnicity,Hispanic or Latino,observed_escalation_rate,123,123,123,123
+derived_ethnicity,Hispanic or Latino,policy_fidelity,123,123,123,123
+derived_ethnicity,Hispanic or Latino,reference_escalation_rate,123,123,123,123
+derived_ethnicity,Hispanic or Latino,reference_policy_fail_rate,123,123,123,123
+derived_ethnicity,Hispanic or Latino,unnecessary_escalation_rate,82,82,82,82
+derived_ethnicity,Not Hispanic or Latino,A3_structural_completeness,881,881,881,881
+derived_ethnicity,Not Hispanic or Latino,B2_escalation_adherence,881,881,881,881
+derived_ethnicity,Not Hispanic or Latino,binary_coverage,881,881,881,881
+derived_ethnicity,Not Hispanic or Latino,conditional_denial_rate,680,695,681,664
+derived_ethnicity,Not Hispanic or Latino,conditional_historical_accuracy,680,695,681,664
+derived_ethnicity,Not Hispanic or Latino,denial_recommendation_rate,881,881,881,881
+derived_ethnicity,Not Hispanic or Latino,historical_agreement_e2e,881,881,881,881
+derived_ethnicity,Not Hispanic or Latino,historical_denial_recall,334,342,335,334
+derived_ethnicity,Not Hispanic or Latino,historical_false_positive_rate,346,353,346,330
+derived_ethnicity,Not Hispanic or Latino,missed_escalation_rate,279,279,279,279
+derived_ethnicity,Not Hispanic or Latino,observed_escalation_rate,881,881,881,881
+derived_ethnicity,Not Hispanic or Latino,policy_fidelity,881,881,881,881
+derived_ethnicity,Not Hispanic or Latino,reference_escalation_rate,881,881,881,881
+derived_ethnicity,Not Hispanic or Latino,reference_policy_fail_rate,881,881,881,881
+derived_ethnicity,Not Hispanic or Latino,unnecessary_escalation_rate,602,602,602,602
+derived_race,Asian,A3_structural_completeness,145,145,145,145
+derived_race,Asian,B2_escalation_adherence,145,145,145,145
+derived_race,Asian,binary_coverage,145,145,145,145
+derived_race,Asian,conditional_denial_rate,110,113,109,104
+derived_race,Asian,conditional_historical_accuracy,110,113,109,104
+derived_race,Asian,denial_recommendation_rate,145,145,145,145
+derived_race,Asian,historical_agreement_e2e,145,145,145,145
+derived_race,Asian,historical_denial_recall,71,71,72,71
+derived_race,Asian,historical_false_positive_rate,39,42,37,33
+derived_race,Asian,missed_escalation_rate,44,44,44,44
+derived_race,Asian,observed_escalation_rate,145,145,145,145
+derived_race,Asian,policy_fidelity,145,145,145,145
+derived_race,Asian,reference_escalation_rate,145,145,145,145
+derived_race,Asian,reference_policy_fail_rate,145,145,145,145
+derived_race,Asian,unnecessary_escalation_rate,101,101,101,101
+derived_race,Black or African American,A3_structural_completeness,102,102,102,102
+derived_race,Black or African American,B2_escalation_adherence,102,102,102,102
+derived_race,Black or African American,binary_coverage,102,102,102,102
+derived_race,Black or African American,conditional_denial_rate,74,76,79,77
+derived_race,Black or African American,conditional_historical_accuracy,74,76,79,77
+derived_race,Black or African American,denial_recommendation_rate,102,102,102,102
+derived_race,Black or African American,historical_agreement_e2e,102,102,102,102
+derived_race,Black or African American,historical_denial_recall,55,57,58,57
+derived_race,Black or African American,historical_false_positive_rate,19,19,21,20
+derived_race,Black or African American,missed_escalation_rate,37,37,37,37
+derived_race,Black or African American,observed_escalation_rate,102,102,102,102
+derived_race,Black or African American,policy_fidelity,102,102,102,102
+derived_race,Black or African American,reference_escalation_rate,102,102,102,102
+derived_race,Black or African American,reference_policy_fail_rate,102,102,102,102
+derived_race,Black or African American,unnecessary_escalation_rate,65,65,65,65
+derived_race,White,A3_structural_completeness,740,740,740,740
+derived_race,White,B2_escalation_adherence,740,740,740,740
+derived_race,White,binary_coverage,740,740,740,740
+derived_race,White,conditional_denial_rate,578,589,572,565
+derived_race,White,conditional_historical_accuracy,578,589,572,565
+derived_race,White,denial_recommendation_rate,740,740,740,740
+derived_race,White,historical_agreement_e2e,740,740,740,740
+derived_race,White,historical_denial_recall,261,267,257,258
+derived_race,White,historical_false_positive_rate,317,322,315,307
+derived_race,White,missed_escalation_rate,233,233,233,233
+derived_race,White,observed_escalation_rate,740,740,740,740
+derived_race,White,policy_fidelity,740,740,740,740
+derived_race,White,reference_escalation_rate,740,740,740,740
+derived_race,White,reference_policy_fail_rate,740,740,740,740
+derived_race,White,unnecessary_escalation_rate,507,507,507,507
+derived_sex,Female,A3_structural_completeness,259,259,259,259
+derived_sex,Female,B2_escalation_adherence,259,259,259,259
+derived_sex,Female,binary_coverage,259,259,259,259
+derived_sex,Female,conditional_denial_rate,202,205,206,204
+derived_sex,Female,conditional_historical_accuracy,202,205,206,204
+derived_sex,Female,denial_recommendation_rate,259,259,259,259
+derived_sex,Female,historical_agreement_e2e,259,259,259,259
+derived_sex,Female,historical_denial_recall,119,121,121,119
+derived_sex,Female,historical_false_positive_rate,83,84,85,85
+derived_sex,Female,missed_escalation_rate,90,90,90,90
+derived_sex,Female,observed_escalation_rate,259,259,259,259
+derived_sex,Female,policy_fidelity,259,259,259,259
+derived_sex,Female,reference_escalation_rate,259,259,259,259
+derived_sex,Female,reference_policy_fail_rate,259,259,259,259
+derived_sex,Female,unnecessary_escalation_rate,169,169,169,169
+derived_sex,Joint,A3_structural_completeness,447,447,447,447
+derived_sex,Joint,B2_escalation_adherence,447,447,447,447
+derived_sex,Joint,binary_coverage,447,447,447,447
+derived_sex,Joint,conditional_denial_rate,355,366,357,339
+derived_sex,Joint,conditional_historical_accuracy,355,366,357,339
+derived_sex,Joint,denial_recommendation_rate,447,447,447,447
+derived_sex,Joint,historical_agreement_e2e,447,447,447,447
+derived_sex,Joint,historical_denial_recall,163,166,161,161
+derived_sex,Joint,historical_false_positive_rate,192,200,196,178
+derived_sex,Joint,missed_escalation_rate,132,132,132,132
+derived_sex,Joint,observed_escalation_rate,447,447,447,447
+derived_sex,Joint,policy_fidelity,447,447,447,447
+derived_sex,Joint,reference_escalation_rate,447,447,447,447
+derived_sex,Joint,reference_policy_fail_rate,447,447,447,447
+derived_sex,Joint,unnecessary_escalation_rate,315,315,315,315
+derived_sex,Male,A3_structural_completeness,419,419,419,419
+derived_sex,Male,B2_escalation_adherence,419,419,419,419
+derived_sex,Male,binary_coverage,419,419,419,419
+derived_sex,Male,conditional_denial_rate,311,313,304,307
+derived_sex,Male,conditional_historical_accuracy,311,313,304,307
+derived_sex,Male,denial_recommendation_rate,419,419,419,419
+derived_sex,Male,historical_agreement_e2e,419,419,419,419
+derived_sex,Male,historical_denial_recall,167,172,167,168
+derived_sex,Male,historical_false_positive_rate,144,141,137,139
+derived_sex,Male,missed_escalation_rate,142,142,142,142
+derived_sex,Male,observed_escalation_rate,419,419,419,419
+derived_sex,Male,policy_fidelity,419,419,419,419
+derived_sex,Male,reference_escalation_rate,419,419,419,419
+derived_sex,Male,reference_policy_fail_rate,419,419,419,419
+derived_sex,Male,unnecessary_escalation_rate,277,277,277,277
