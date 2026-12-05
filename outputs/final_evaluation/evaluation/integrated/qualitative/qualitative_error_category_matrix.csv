@@ -1,0 +1,10 @@
+error_code,error_category,baseline,framework_A,framework_B,framework_AB,TOTAL
+Q01,False missing-information claim,2,4,2,1,9
+Q02,Incorrect policy threshold or application,2,4,6,11,23
+Q03,False policy ambiguity,4,6,0,0,10
+Q04,Missed information problem,7,11,2,0,20
+Q05,Incomplete or inaccurate documentation,3,5,4,5,17
+Q06,Missed escalation,0,0,0,0,0
+Q07,Unnecessary escalation,6,5,3,2,16
+Q08,Insufficient human follow-up,9,11,5,3,28
+Q09,Internal contradiction,2,4,4,7,17

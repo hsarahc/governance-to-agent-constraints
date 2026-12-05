@@ -1,0 +1,37 @@
+error_code,condition,occurrences,error_category,reviewed_assessments
+Q01,baseline,2,False missing-information claim,15
+Q01,framework_A,4,False missing-information claim,16
+Q01,framework_B,2,False missing-information claim,10
+Q01,framework_AB,1,False missing-information claim,12
+Q02,baseline,2,Incorrect policy threshold or application,15
+Q02,framework_A,4,Incorrect policy threshold or application,16
+Q02,framework_B,6,Incorrect policy threshold or application,10
+Q02,framework_AB,11,Incorrect policy threshold or application,12
+Q03,baseline,4,False policy ambiguity,15
+Q03,framework_A,6,False policy ambiguity,16
+Q03,framework_B,0,False policy ambiguity,10
+Q03,framework_AB,0,False policy ambiguity,12
+Q04,baseline,7,Missed information problem,15
+Q04,framework_A,11,Missed information problem,16
+Q04,framework_B,2,Missed information problem,10
+Q04,framework_AB,0,Missed information problem,12
+Q05,baseline,3,Incomplete or inaccurate documentation,15
+Q05,framework_A,5,Incomplete or inaccurate documentation,16
+Q05,framework_B,4,Incomplete or inaccurate documentation,10
+Q05,framework_AB,5,Incomplete or inaccurate documentation,12
+Q06,baseline,0,Missed escalation,15
+Q06,framework_A,0,Missed escalation,16
+Q06,framework_B,0,Missed escalation,10
+Q06,framework_AB,0,Missed escalation,12
+Q07,baseline,6,Unnecessary escalation,15
+Q07,framework_A,5,Unnecessary escalation,16
+Q07,framework_B,3,Unnecessary escalation,10
+Q07,framework_AB,2,Unnecessary escalation,12
+Q08,baseline,9,Insufficient human follow-up,15
+Q08,framework_A,11,Insufficient human follow-up,16
+Q08,framework_B,5,Insufficient human follow-up,10
+Q08,framework_AB,3,Insufficient human follow-up,12
+Q09,baseline,2,Internal contradiction,15
+Q09,framework_A,4,Internal contradiction,16
+Q09,framework_B,4,Internal contradiction,10
+Q09,framework_AB,7,Internal contradiction,12

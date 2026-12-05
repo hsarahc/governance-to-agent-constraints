@@ -1,0 +1,6 @@
+condition,selected_assessments,completed_assessments,incomplete_assessments,completion_rate,no_error_identified_n
+baseline,15,15,0,1.0,0
+framework_A,16,16,0,1.0,0
+framework_B,10,10,0,1.0,0
+framework_AB,12,12,0,1.0,0
+OVERALL,53,53,0,1.0,0

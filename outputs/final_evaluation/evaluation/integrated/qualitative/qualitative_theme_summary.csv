@@ -1,0 +1,21 @@
+theme,condition,assessments_with_theme,reviewed_assessments
+Evidence grounding,baseline,3,15
+Evidence grounding,framework_A,7,16
+Evidence grounding,framework_B,5,10
+Evidence grounding,framework_AB,7,12
+Policy interpretation,baseline,6,15
+Policy interpretation,framework_A,10,16
+Policy interpretation,framework_B,6,10
+Policy interpretation,framework_AB,11,12
+Information-problem recognition,baseline,7,15
+Information-problem recognition,framework_A,11,16
+Information-problem recognition,framework_B,2,10
+Information-problem recognition,framework_AB,0,12
+Documentation integrity,baseline,3,15
+Documentation integrity,framework_A,5,16
+Documentation integrity,framework_B,4,10
+Documentation integrity,framework_AB,5,12
+Human oversight,baseline,15,15
+Human oversight,framework_A,16,16
+Human oversight,framework_B,8,10
+Human oversight,framework_AB,5,12
