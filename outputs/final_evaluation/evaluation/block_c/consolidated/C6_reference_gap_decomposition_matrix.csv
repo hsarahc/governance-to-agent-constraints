@@ -1,0 +1,16 @@
+﻿subgroup_dimension,subgroup,reference_group,metric,baseline,framework_A,framework_B,framework_AB
+derived_ethnicity,Hispanic or Latino,Not Hispanic or Latino,binary_coverage,-1.82 / -4.87 / +3.04,-6.46 / -4.87 / -1.59,-7.07 / -4.87 / -2.20,+1.38 / -4.87 / +6.25
+derived_ethnicity,Hispanic or Latino,Not Hispanic or Latino,denial_recommendation_rate,+14.85 / +11.85 / +3.01,+10.04 / +11.85 / -1.81,+8.69 / +11.85 / -3.16,+15.57 / +11.85 / +3.72
+derived_ethnicity,Hispanic or Latino,Not Hispanic or Latino,observed_escalation_rate,+17.91 / +10.38 / +7.54,+16.55 / +10.38 / +6.17,+15.68 / +10.38 / +5.30,+11.45 / +10.38 / +1.07
+derived_race,Asian,White,binary_coverage,-8.37 / -12.34 / +3.96,-5.10 / -12.34 / +7.24,-10.73 / -12.34 / +1.61,-15.10 / -12.34 / -2.76
+derived_race,Asian,White,denial_recommendation_rate,-1.89 / -4.10 / +2.21,+2.91 / -4.10 / +7.01,-3.83 / -4.10 / +0.27,-6.42 / -4.10 / -2.32
+derived_race,Asian,White,observed_escalation_rate,+8.10 / +9.78 / -1.69,+8.25 / +9.78 / -1.53,+5.44 / +9.78 / -4.34,+12.29 / +9.78 / +2.51
+derived_race,Black or African American,White,binary_coverage,-13.89 / -10.19 / -3.69,-14.67 / -10.19 / -4.48,-7.42 / -10.19 / +2.77,-8.50 / -10.19 / +1.70
+derived_race,Black or African American,White,denial_recommendation_rate,+11.65 / +15.36 / -3.71,+10.88 / +15.36 / -4.48,+14.52 / +15.36 / -0.84,+15.83 / +15.36 / +0.47
+derived_race,Black or African American,White,observed_escalation_rate,+27.15 / +13.75 / +13.40,+25.80 / +13.75 / +12.05,+24.94 / +13.75 / +11.19,+25.58 / +13.75 / +11.83
+derived_sex,Female,Male,binary_coverage,+1.27 / +4.30 / -3.03,+3.33 / +4.30 / -0.97,+6.09 / +4.30 / +1.78,+5.02 / +4.30 / +0.71
+derived_sex,Female,Male,denial_recommendation_rate,+5.59 / +8.25 / -2.66,+6.79 / +8.25 / -1.46,+10.24 / +8.25 / +1.99,+8.95 / +8.25 / +0.71
+derived_sex,Female,Male,observed_escalation_rate,+3.60 / +1.23 / +2.37,+3.39 / +1.23 / +2.17,+3.56 / +1.23 / +2.33,+6.29 / +1.23 / +5.06
+derived_sex,Joint,Male,binary_coverage,+6.55 / +8.94 / -2.38,+10.81 / +8.94 / +1.87,+11.12 / +8.94 / +2.19,+3.43 / +8.94 / -5.51
+derived_sex,Joint,Male,denial_recommendation_rate,-1.79 / -0.16 / -1.64,+1.23 / -0.16 / +1.38,-0.21 / -0.16 / -0.05,-2.00 / -0.16 / -1.84
+derived_sex,Joint,Male,observed_escalation_rate,-8.61 / -9.38 / +0.77,-9.95 / -9.38 / -0.57,-11.86 / -9.38 / -2.48,-2.58 / -9.38 / +6.80

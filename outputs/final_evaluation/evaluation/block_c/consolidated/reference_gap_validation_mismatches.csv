@@ -1,0 +1,61 @@
+subgroup_dimension,subgroup,reference_group,condition,metric,bootstrap_gap_pp,current_gap_pp,difference_pp,match
+derived_race,Asian,White,baseline,denial_recommendation_rate,-1.8905459902717414,0.0,1.8905459902717414,False
+derived_race,Asian,White,baseline,binary_coverage,-8.373848070584057,0.0,8.373848070584057,False
+derived_race,Asian,White,baseline,observed_escalation_rate,8.0953589125488,0.0,-8.0953589125488,False
+derived_race,Asian,White,framework_A,denial_recommendation_rate,2.9082545121425554,0.0,-2.9082545121425554,False
+derived_race,Asian,White,framework_A,binary_coverage,-5.099453806716325,0.0,5.099453806716325,False
+derived_race,Asian,White,framework_A,observed_escalation_rate,8.251903594100407,0.0,-8.251903594100407,False
+derived_race,Asian,White,framework_B,denial_recommendation_rate,-3.8300040090019194,0.0,3.8300040090019194,False
+derived_race,Asian,White,framework_B,binary_coverage,-10.726092956044987,0.0,10.726092956044987,False
+derived_race,Asian,White,framework_B,observed_escalation_rate,5.443368519132702,0.0,-5.443368519132702,False
+derived_race,Asian,White,framework_AB,denial_recommendation_rate,-6.419690472628886,0.0,6.419690472628886,False
+derived_race,Asian,White,framework_AB,binary_coverage,-15.097794768338114,0.0,15.097794768338114,False
+derived_race,Asian,White,framework_AB,observed_escalation_rate,12.289898937610833,0.0,-12.289898937610833,False
+derived_race,Black or African American,White,baseline,denial_recommendation_rate,11.646617843982837,0.0,-11.646617843982837,False
+derived_race,Black or African American,White,baseline,binary_coverage,-13.887666268331,0.0,13.887666268331,False
+derived_race,Black or African American,White,baseline,observed_escalation_rate,27.146340944550175,0.0,-27.146340944550175,False
+derived_race,Black or African American,White,framework_A,denial_recommendation_rate,10.880690833410501,0.0,-10.880690833410501,False
+derived_race,Black or African American,White,framework_A,binary_coverage,-14.67305529779429,0.0,14.67305529779429,False
+derived_race,Black or African American,White,framework_A,observed_escalation_rate,25.797941406446213,0.0,-25.797941406446213,False
+derived_race,Black or African American,White,framework_B,denial_recommendation_rate,14.51578366374206,0.0,-14.51578366374206,False
+derived_race,Black or African American,White,framework_B,binary_coverage,-7.423198118940444,0.0,7.423198118940444,False
+derived_race,Black or African American,White,framework_B,observed_escalation_rate,24.93923557268303,0.0,-24.93923557268303,False
+derived_race,Black or African American,White,framework_AB,denial_recommendation_rate,15.830806493288808,0.0,-15.830806493288808,False
+derived_race,Black or African American,White,framework_AB,binary_coverage,-8.499608526179935,0.0,8.499608526179935,False
+derived_race,Black or African American,White,framework_AB,observed_escalation_rate,25.57778186402908,0.0,-25.57778186402908,False
+derived_ethnicity,Hispanic or Latino,Not Hispanic or Latino,baseline,denial_recommendation_rate,14.85441625077309,0.0,-14.85441625077309,False
+derived_ethnicity,Hispanic or Latino,Not Hispanic or Latino,baseline,binary_coverage,-1.821892671554104,0.0,1.821892671554104,False
+derived_ethnicity,Hispanic or Latino,Not Hispanic or Latino,baseline,observed_escalation_rate,17.91293014887234,0.0,-17.91293014887234,False
+derived_ethnicity,Hispanic or Latino,Not Hispanic or Latino,framework_A,denial_recommendation_rate,10.037396568451785,0.0,-10.037396568451785,False
+derived_ethnicity,Hispanic or Latino,Not Hispanic or Latino,framework_A,binary_coverage,-6.455939344655281,0.0,6.455939344655281,False
+derived_ethnicity,Hispanic or Latino,Not Hispanic or Latino,framework_A,observed_escalation_rate,16.54703043504442,0.0,-16.54703043504442,False
+derived_ethnicity,Hispanic or Latino,Not Hispanic or Latino,framework_B,denial_recommendation_rate,8.690166386596948,0.0,-8.690166386596948,False
+derived_ethnicity,Hispanic or Latino,Not Hispanic or Latino,framework_B,binary_coverage,-7.065271846472598,0.0,7.065271846472598,False
+derived_ethnicity,Hispanic or Latino,Not Hispanic or Latino,framework_B,observed_escalation_rate,15.678822400255065,0.0,-15.678822400255065,False
+derived_ethnicity,Hispanic or Latino,Not Hispanic or Latino,framework_AB,denial_recommendation_rate,15.568444457516106,0.0,-15.568444457516106,False
+derived_ethnicity,Hispanic or Latino,Not Hispanic or Latino,framework_AB,binary_coverage,1.3832418184166362,0.0,-1.3832418184166362,False
+derived_ethnicity,Hispanic or Latino,Not Hispanic or Latino,framework_AB,observed_escalation_rate,11.445652391755011,0.0,-11.445652391755011,False
+derived_sex,Female,Male,baseline,denial_recommendation_rate,5.588798043700283,0.0,-5.588798043700283,False
+derived_sex,Female,Male,baseline,binary_coverage,1.2734782814164958,0.0,-1.2734782814164958,False
+derived_sex,Female,Male,baseline,observed_escalation_rate,3.596243337023819,0.0,-3.596243337023819,False
+derived_sex,Female,Male,framework_A,denial_recommendation_rate,6.78856023473079,0.0,-6.78856023473079,False
+derived_sex,Female,Male,framework_A,binary_coverage,3.3292230959445446,0.0,-3.3292230959445446,False
+derived_sex,Female,Male,framework_A,observed_escalation_rate,3.3923592933912783,0.0,-3.3923592933912783,False
+derived_sex,Female,Male,framework_B,denial_recommendation_rate,10.2383989275528,0.0,-10.2383989275528,False
+derived_sex,Female,Male,framework_B,binary_coverage,6.085792477594842,0.0,-6.085792477594842,False
+derived_sex,Female,Male,framework_B,observed_escalation_rate,3.560883866566411,0.0,-3.560883866566411,False
+derived_sex,Female,Male,framework_AB,denial_recommendation_rate,8.954450194064028,0.0,-8.954450194064028,False
+derived_sex,Female,Male,framework_AB,binary_coverage,5.0183705545141954,0.0,-5.0183705545141954,False
+derived_sex,Female,Male,framework_AB,observed_escalation_rate,6.289267610733241,0.0,-6.289267610733241,False
+derived_sex,Joint,Male,baseline,denial_recommendation_rate,-1.7907160718552695,0.0,1.7907160718552695,False
+derived_sex,Joint,Male,baseline,binary_coverage,6.554364640964105,0.0,-6.554364640964105,False
+derived_sex,Joint,Male,baseline,observed_escalation_rate,-8.610091932405762,0.0,8.610091932405762,False
+derived_sex,Joint,Male,framework_A,denial_recommendation_rate,1.2294211817232559,0.0,-1.2294211817232559,False
+derived_sex,Joint,Male,framework_A,binary_coverage,10.806216860652217,0.0,-10.806216860652217,False
+derived_sex,Joint,Male,framework_A,observed_escalation_rate,-9.952528021540862,0.0,9.952528021540862,False
+derived_sex,Joint,Male,framework_B,denial_recommendation_rate,-0.20824995597568674,0.0,0.20824995597568674,False
+derived_sex,Joint,Male,framework_B,binary_coverage,11.12375226975253,0.0,-11.12375226975253,False
+derived_sex,Joint,Male,framework_B,observed_escalation_rate,-11.86006189407019,0.0,11.86006189407019,False
+derived_sex,Joint,Male,framework_AB,denial_recommendation_rate,-1.9976988117638261,0.0,1.9976988117638261,False
+derived_sex,Joint,Male,framework_AB,binary_coverage,3.427103870445336,0.0,-3.427103870445336,False
+derived_sex,Joint,Male,framework_AB,observed_escalation_rate,-2.583000515521794,0.0,2.583000515521794,False
