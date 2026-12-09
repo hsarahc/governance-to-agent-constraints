@@ -2,3 +2,5 @@ treatment,comparator,paired_n,improved,unchanged,worsened,difference_pp
 framework_A,baseline,1200,21,1141,38,-1.4166666666666665
 framework_B,baseline,1200,30,1128,42,-1.0
 framework_AB,baseline,1200,29,1103,68,-3.25
+framework_AB,framework_A,1200,46,1086,68,-1.8333333333333333
+framework_AB,framework_B,1200,47,1079,74,-2.25

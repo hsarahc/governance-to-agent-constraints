@@ -1,4 +1,6 @@
-metric,weighted,treatment,comparator,paired_n,bootstrap_repetitions,observed_difference_pp,ci_lower_pp,ci_upper_pp,bootstrap_se_pp,ci_excludes_zero
-policy_fidelity,False,framework_A,baseline,1200,5000,-1.4166666666666665,-1.7500000000000002,-1.7500000000000002,0.0,True
-policy_fidelity,False,framework_B,baseline,1200,5000,-1.0,-1.5833333333333335,-1.5833333333333335,3.469793948699189e-16,True
-policy_fidelity,False,framework_AB,baseline,1200,5000,-3.25,-4.0,-4.0,0.0,True
+metric,weighted,treatment,comparator,paired_n,bootstrap_repetitions,observed_difference_pp,ci_lower_pp,ci_upper_pp,bootstrap_se_pp,unique_bootstrap_estimates,ci_excludes_zero
+policy_fidelity,False,framework_A,baseline,1200,5000,-1.4166666666666665,-2.75,-0.16666666666666669,0.6463750374408762,57,True
+policy_fidelity,False,framework_B,baseline,1200,5000,-1.0,-2.4166666666666665,0.4166666666666667,0.7201802262632244,59,False
+policy_fidelity,False,framework_AB,baseline,1200,5000,-3.25,-4.833333333333333,-1.6666666666666667,0.8088189262058941,68,True
+policy_fidelity,False,framework_AB,framework_A,1200,5000,-1.8333333333333333,-3.5000000000000004,-0.08333333333333334,0.8793354697701563,73,True
+policy_fidelity,False,framework_AB,framework_B,1200,5000,-2.25,-4.083333333333333,-0.5,0.9114022757935513,72,True
