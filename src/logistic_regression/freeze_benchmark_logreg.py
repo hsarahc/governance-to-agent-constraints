@@ -97,11 +97,8 @@ benchmark_manifest = {
     "validation_observations": len(validation_df),
 
     "model_file": ("logistic_regression_pipeline_v1.joblib"),
-
     "model_sha256": sha256_file(OUTPUT_DIR / "logistic_regression_pipeline_v1.joblib"),
-
     "validation_predictions_file": ("logreg_validation_predictions_v1.parquet"),
-
     "validation_predictions_sha256": sha256_file(OUTPUT_DIR / "logreg_validation_predictions_v1.parquet")
 }
 

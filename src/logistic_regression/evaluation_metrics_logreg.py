@@ -201,33 +201,29 @@ def evaluate_binary_predictions(
     return results
 
 
-# majority_predictions = np.zeros(
-#     len(validation_predictions),
-#     dtype=int
-# )
-
-# majority_results = evaluate_binary_predictions(
-#     y_true=validation_predictions["historical_denied"],
-#     y_pred=majority_predictions,
-#     model_name="majority_class"
-# )
-
-# print(pd.Series(majority_results))
+majority_predictions = np.zeros(
+    len(validation_predictions),
+    dtype=int
+)
+majority_results = evaluate_binary_predictions(
+    y_true=validation_predictions["historical_denied"],
+    y_pred=majority_predictions,
+    model_name="majority_class"
+)
+print(pd.Series(majority_results))
 
 
-# results = evaluate_binary_predictions(
-#     y_true=validation_predictions["historical_denied"],
-#     y_pred=validation_predictions["predicted_denied"],
-#     model_name="logistic_regression_v1"
-# )
+results = evaluate_binary_predictions(
+    y_true=validation_predictions["historical_denied"],
+    y_pred=validation_predictions["predicted_denied"],
+    model_name="logistic_regression_v1"
+)
+benchmark_comparison = pd.DataFrame([
+    results,           # Logistic regression
+    majority_results   # Majority-class benchmark
+])
+print(benchmark_comparison.T)
 
-# benchmark_comparison = pd.DataFrame([
-#     results,           # Logistic regression
-#     majority_results   # Majority-class benchmark
-# ])
-
-# print(benchmark_comparison.T)
-
-# output_path = OUTPUT_DIR / "logreg_validation_metrics_v1.csv"
-# benchmark_comparison.to_csv(output_path, index=False)
+output_path = OUTPUT_DIR / "logreg_validation_metrics_v1.csv"
+benchmark_comparison.to_csv(output_path, index=False)
 
