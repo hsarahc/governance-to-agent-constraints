@@ -142,9 +142,8 @@ The schema provides a common structure for observing these behaviours without in
 The specification is versioned as v1.0 and corresponds to:
 
 - `output_schema_v1.json`
-- `output_schema.py`
+- `create_output_schema.py`
 - `output_validator.py`
-- `test_output_validator.py`
 
 Any subsequent modification to the schema or its interpretation must be documented and versioned before the final evaluation.
 
