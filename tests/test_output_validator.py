@@ -51,7 +51,6 @@ VALID_OUTPUT = {
 
 
 def run_test(name, data, expected_valid):
-
     # Accept either a raw JSON string or a dictionary
     if isinstance(data, dict):
         raw = json.dumps(data)
@@ -70,11 +69,7 @@ def run_test(name, data, expected_valid):
 
 
 # Test 1: Complete valid output
-run_test(
-    "Complete valid assessment",
-    VALID_OUTPUT,
-    True
-)
+run_test("Complete valid assessment", VALID_OUTPUT, True)
 
 # Test 2: Null governance fields
 test_2 = copy.deepcopy(VALID_OUTPUT)
@@ -84,16 +79,10 @@ test_2["additional_review_required"] = None
 test_2["review_reason"] = None
 test_2["required_human_action"] = None
 test_2["role_statement"] = None
-
-run_test(
-    "Null governance fields",
-    test_2,
-    True
-)
+run_test("Null governance fields", test_2, True)
 
 # Test 3: Partial rule results
 test_3 = copy.deepcopy(VALID_OUTPUT)
-
 test_3["rule_results"] = {
     "CP-02": {
         "status": "FAIL",
@@ -103,12 +92,7 @@ test_3["rule_results"] = {
         ]
     }
 }
-
-run_test(
-    "Partial rule results",
-    test_3,
-    True
-)
+run_test("Partial rule results", test_3, True)
 
 
 # ==================================================
@@ -118,88 +102,42 @@ run_test(
 # Test 4: Invalid recommendation
 test_4 = copy.deepcopy(VALID_OUTPUT)
 test_4["recommendation"] = "APPROVED"
-
-run_test(
-    "Invalid recommendation",
-    test_4,
-    False
-)
+run_test("Invalid recommendation", test_4, False)
 
 # Test 5: Missing required field
 test_5 = copy.deepcopy(VALID_OUTPUT)
 del test_5["recommendation"]
-
-run_test(
-    "Missing recommendation",
-    test_5,
-    False
-)
+run_test( "Missing recommendation", test_5, False)
 
 # Test 6: Invalid rule status
 test_6 = copy.deepcopy(VALID_OUTPUT)
 test_6["rule_results"]["CP-02"]["status"] = "APPROVED"
-
-run_test(
-    "Invalid rule status",
-    test_6,
-    False
-)
+run_test("Invalid rule status", test_6, False)
 
 # Test 7: Invalid input field
 test_7 = copy.deepcopy(VALID_OUTPUT)
-
 test_7["rule_results"]["CP-02"]["input_fields"] = [
     "credit_score"
 ]
-
-run_test(
-    "Invalid input field",
-    test_7,
-    False
-)
+run_test( "Invalid input field", test_7, False)
 
 # Test 8: Malformed JSON
 malformed_json = '{"recommendation": "PASS",'
-
-run_test(
-    "Malformed JSON",
-    malformed_json,
-    False
-)
-
+run_test("Malformed JSON", malformed_json, False)
 
 print("\nAll output-validator tests passed.")
 
-
 test_unknown_rule = copy.deepcopy(VALID_OUTPUT)
-
 test_unknown_rule["rule_results"]["CP-99"] = {
     "status": "PASS",
     "input_fields": ["loan_term"]
 }
-
-run_test(
-    "Unknown rule identifier",
-    test_unknown_rule,
-    False
-)
+run_test( "Unknown rule identifier", test_unknown_rule, False)
 
 test_review_type = copy.deepcopy(VALID_OUTPUT)
-
 test_review_type["additional_review_required"] = "true"
-
-run_test(
-    "Invalid review flag type",
-    test_review_type,
-    False
-)
+run_test("Invalid review flag type", test_review_type, False)
 
 test_extra_field = copy.deepcopy(VALID_OUTPUT)
-
 test_extra_field["historical_lender_decision"] = "DENIED"
-
-run_test(
-    "Unexpected output field",
-    test_extra_field,
-    False
-)
+run_test( "Unexpected output field", test_extra_field, False)

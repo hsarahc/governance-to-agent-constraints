@@ -132,9 +132,7 @@ TEST_CASES = [
 # --------------------------------------------------
 
 def build_messages(application, condition):
-
     governance = CONDITIONS[condition]
-
     system_parts = [COMMON, POLICY]
 
     if governance:
@@ -161,7 +159,6 @@ def parse_and_validate(raw):
 
     if raw is None:
         return None, False, "EMPTY_RESPONSE"
-
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError:
@@ -202,9 +199,7 @@ print("Previously completed calls:", len(completed))
 # --------------------------------------------------
 
 for case in TEST_CASES:
-
     for condition in CONDITIONS:
-
         key = (case["case_id"], condition)
 
         if key in completed:

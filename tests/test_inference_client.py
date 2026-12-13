@@ -1,10 +1,5 @@
 
 import json
-import sys
-from pathlib import Path
-
-SRC_DIR = Path(__file__).resolve().parents[1] / "src"
-sys.path.insert(0, str(SRC_DIR))
 
 from src.inference.prompt_builder import build_messages
 from src.inference.inference_client import run_inference
@@ -48,12 +43,7 @@ print("Completion tokens:", result["completion_tokens"])
 print("Reasoning tokens:", result["reasoning_tokens"])
 
 print("\nParsed assessment:")
-print(
-    json.dumps(
-        result["parsed_output"],
-        indent=2
-    )
-)
+print(json.dumps( result["parsed_output"], indent=2))
 
 # ------------------------------------------
 # Basic assertions
@@ -62,7 +52,6 @@ print(
 assert result["error_type"] is None
 assert result["structurally_valid"]
 assert result["finish_reason"] == "stop"
-
 assert result["parsed_output"]["recommendation"] in {
     "PASS", "FAIL", "UNDETERMINED"
 }

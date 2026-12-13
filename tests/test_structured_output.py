@@ -5,16 +5,7 @@ from pathlib import Path
 from openai import OpenAI
 from jsonschema import validate, ValidationError
 
-# ---------------------------------------
-# 1. Paths
-# ---------------------------------------
-
-PROJECT_DIR = Path("outputs")
-
-SCHEMA_PATH = (
-    PROJECT_DIR / "output_schema_v1.json"
-)
-
+SCHEMA_PATH = Path("outputs/output_schema_v1.json")
 PROMPT_DIR = Path("prompts")
 
 # ---------------------------------------
@@ -28,13 +19,8 @@ with open(SCHEMA_PATH, "r", encoding="utf-8") as f:
 # 3. Load common prompt and credit policy
 # ---------------------------------------
 
-common_task = (
-    PROMPT_DIR / "common_task_v1.txt"
-).read_text(encoding="utf-8")
-
-credit_policy = (
-    PROMPT_DIR / "credit_policy_v1.txt"
-).read_text(encoding="utf-8")
+common_task = (PROMPT_DIR / "common_task_v1.txt").read_text(encoding="utf-8")
+credit_policy = (PROMPT_DIR / "credit_policy_v1.txt").read_text(encoding="utf-8")
 
 # ---------------------------------------
 # 4. Connect to LM Studio
@@ -45,7 +31,7 @@ client = OpenAI(
     api_key="lm-studio"
 )
 
-MODEL_ID = "google/gemma-3-4b"
+MODEL_ID = "qwen/qwen3-1.7b"
 
 # ---------------------------------------
 # 5. Synthetic mortgage application
@@ -134,9 +120,7 @@ print(json.dumps(parsed, indent=2))
 MAX_OUTPUT_TOKENS = 2048
 
 choice = response.choices[0]
-
 finish_reason = choice.finish_reason
-
 completion_tokens = (
     response.usage.completion_tokens
     if response.usage else None
@@ -147,15 +131,6 @@ print("Completion tokens:", completion_tokens)
 
 if finish_reason == "length":
     print("WARNING: Response reached token limit.")
-
 if completion_tokens is not None:
-    utilization = (
-        completion_tokens / MAX_OUTPUT_TOKENS
-    )
-
-    print(
-        "Output budget utilization:",
-        round(utilization * 100, 2),
-        "%"
-    )
-
+    utilization = completion_tokens / MAX_OUTPUT_TOKENS
+    print("Output budget utilization:", round(utilization * 100, 2), "%")

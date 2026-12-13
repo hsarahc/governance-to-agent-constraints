@@ -3,10 +3,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-SRC_DIR = Path(__file__).resolve().parents[1] / "src"
-sys.path.insert(0, str(SRC_DIR))
-
-from assessment_logger import (
+from src.inference.assessment_logger import (
     make_attempt_record,
     append_attempt,
     load_attempts
@@ -63,10 +60,7 @@ result = {
 # ------------------------------------------
 
 with tempfile.TemporaryDirectory() as temp_dir:
-
-    log_path = (
-        Path(temp_dir) / "test_attempts.jsonl"
-    )
+    log_path = (Path(temp_dir) / "test_attempts.jsonl")
 
     attempt = make_attempt_record(
         case_id="test_case_001",
@@ -102,9 +96,7 @@ with tempfile.TemporaryDirectory() as temp_dir:
     except ValueError:
         print("Duplicate prevention test passed.")
     else:
-        raise AssertionError(
-            "Duplicate attempt was accepted."
-        )
+        raise AssertionError("Duplicate attempt was accepted.")
 
     # Test D: Preserve a second technical attempt
     retry = make_attempt_record(
