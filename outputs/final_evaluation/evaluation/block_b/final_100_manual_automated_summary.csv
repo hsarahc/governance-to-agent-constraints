@@ -1,6 +1,6 @@
 ﻿condition,assessments,A3_assessable,A3_matches,A3_agreement_rate,A3_cohen_kappa,B2_assessable,B2_matches,B2_agreement_rate,B2_cohen_kappa,assessments_with_disagreement
 baseline,100,100,98,0.98,0.9452054794520548,100,100,1.0,1.0,2
 framework_A,100,100,99,0.99,0.96684350132626,100,100,1.0,1.0,1
-framework_B,100,100,99,0.99,0.9754661432777233,100,100,1.0,1.0,1
-framework_AB,100,100,100,1.0,1.0,100,100,1.0,1.0,0
+framework_B,100,100,100,1.0,1.0,100,100,1.0,1.0,0
+framework_AB,100,100,99,0.99,0.9681528662420382,100,100,1.0,1.0,1
 OVERALL,400,400,396,0.99,0.9713302752293578,400,400,1.0,1.0,4

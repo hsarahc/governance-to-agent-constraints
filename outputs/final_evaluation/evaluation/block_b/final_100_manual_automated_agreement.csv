@@ -17,8 +17,8 @@ hmda2022_row_3544989,framework_B,0,1,1,1,1,1,1,False,False,False,False,False,Fal
 hmda2022_row_3544989,framework_AB,1,1,1,1,1,1,1,False,False,False,False,False,False,False,False,False,False,False,False,False,False,True,True,True,True,True,True,True,True,1,1,True,True,False
 hmda2022_row_4718354,baseline,0,1,1,1,1,1,1,False,False,False,False,False,False,False,False,False,False,False,False,False,False,True,True,True,True,True,True,True,True,1,1,True,True,False
 hmda2022_row_4718354,framework_A,1,1,1,1,1,1,1,False,False,False,False,False,False,False,False,False,False,False,False,False,False,True,True,True,True,True,True,True,True,1,1,True,True,False
-hmda2022_row_4718354,framework_B,0,1,1,0,0,1,1,False,False,False,False,False,False,False,False,False,False,False,False,False,False,True,True,True,True,True,True,True,True,1,1,False,True,True
-hmda2022_row_4718354,framework_AB,1,1,1,1,0,1,1,False,False,False,False,False,False,False,False,False,False,False,False,False,False,True,True,True,True,True,True,True,True,1,1,True,True,False
+hmda2022_row_4718354,framework_B,0,1,1,1,0,1,1,False,False,False,False,False,False,False,False,False,False,False,False,False,False,True,True,True,True,True,True,True,True,1,1,True,True,False
+hmda2022_row_4718354,framework_AB,1,1,1,0,0,1,1,False,False,False,False,False,False,False,False,False,False,False,False,False,False,True,True,True,True,True,True,True,True,1,1,False,True,True
 hmda2022_row_2024193,baseline,0,1,1,0,1,1,0,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,True,True,True,True,True,False,True,0,1,True,True,False
 hmda2022_row_2024193,framework_A,1,1,1,0,1,1,0,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,True,True,True,True,True,False,True,0,1,True,True,False
 hmda2022_row_2024193,framework_B,0,1,1,0,1,1,0,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,True,True,True,False,False,False,True,0,1,True,True,False

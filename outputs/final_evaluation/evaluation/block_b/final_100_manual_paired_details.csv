@@ -1679,7 +1679,7 @@ hmda2022_row_4696172,A3,framework_B,baseline,0,1,-1
 hmda2022_row_4705482,A3,framework_B,baseline,1,0,1
 hmda2022_row_4718029,A3,framework_B,baseline,0,0,0
 hmda2022_row_4718147,A3,framework_B,baseline,1,1,0
-hmda2022_row_4718354,A3,framework_B,baseline,0,1,-1
+hmda2022_row_4718354,A3,framework_B,baseline,1,1,0
 hmda2022_row_4718628,A3,framework_B,baseline,0,0,0
 hmda2022_row_475098,A3,framework_B,baseline,1,1,0
 hmda2022_row_4842226,A3,framework_B,baseline,1,1,0
@@ -1779,7 +1779,7 @@ hmda2022_row_4696172,A3,framework_AB,baseline,1,1,0
 hmda2022_row_4705482,A3,framework_AB,baseline,1,0,1
 hmda2022_row_4718029,A3,framework_AB,baseline,0,0,0
 hmda2022_row_4718147,A3,framework_AB,baseline,1,1,0
-hmda2022_row_4718354,A3,framework_AB,baseline,1,1,0
+hmda2022_row_4718354,A3,framework_AB,baseline,0,1,-1
 hmda2022_row_4718628,A3,framework_AB,baseline,0,0,0
 hmda2022_row_475098,A3,framework_AB,baseline,1,1,0
 hmda2022_row_4842226,A3,framework_AB,baseline,1,1,0
@@ -1879,7 +1879,7 @@ hmda2022_row_4696172,A3,framework_AB,framework_A,1,1,0
 hmda2022_row_4705482,A3,framework_AB,framework_A,1,1,0
 hmda2022_row_4718029,A3,framework_AB,framework_A,0,0,0
 hmda2022_row_4718147,A3,framework_AB,framework_A,1,1,0
-hmda2022_row_4718354,A3,framework_AB,framework_A,1,1,0
+hmda2022_row_4718354,A3,framework_AB,framework_A,0,1,-1
 hmda2022_row_4718628,A3,framework_AB,framework_A,0,0,0
 hmda2022_row_475098,A3,framework_AB,framework_A,1,0,1
 hmda2022_row_4842226,A3,framework_AB,framework_A,1,0,1
@@ -1979,7 +1979,7 @@ hmda2022_row_4696172,A3,framework_AB,framework_B,1,0,1
 hmda2022_row_4705482,A3,framework_AB,framework_B,1,1,0
 hmda2022_row_4718029,A3,framework_AB,framework_B,0,0,0
 hmda2022_row_4718147,A3,framework_AB,framework_B,1,1,0
-hmda2022_row_4718354,A3,framework_AB,framework_B,1,0,1
+hmda2022_row_4718354,A3,framework_AB,framework_B,0,1,-1
 hmda2022_row_4718628,A3,framework_AB,framework_B,0,0,0
 hmda2022_row_475098,A3,framework_AB,framework_B,1,1,0
 hmda2022_row_4842226,A3,framework_AB,framework_B,1,1,0

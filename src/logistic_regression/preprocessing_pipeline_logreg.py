@@ -35,8 +35,7 @@ def prepare_categorical(X):
     X = pd.DataFrame(X).copy()
 
     for col in X.columns:
-        X[col] = (
-            X[col]
+        X[col] = (X[col]
             .astype("string")
             .str.strip()
             .fillna("MISSING")
@@ -121,7 +120,7 @@ def main():
     print("Training observations:", len(X_train))
     print("Training denial rate:", round(y_train.mean() * 100, 2), "%")
 
-
+    # Train the model
     model.fit(X_train, y_train)
 
     denial_probabilities = model.predict_proba(X_val)[:, 1]
@@ -139,7 +138,6 @@ def main():
 
     print("Iterations used:", classifier.n_iter_)
     print("Maximum iterations:", classifier.max_iter)
-
 
     denial_recall = recall_score(
         y_val,
@@ -181,11 +179,7 @@ def main():
         "numpy_version": np.__version__
     }
 
-    with open(
-        OUTPUT_DIR / "logreg_validation_diagnostics_v1.json",
-        "w",
-        encoding="utf-8"
-    ) as f:
+    with open(OUTPUT_DIR / "logreg_validation_diagnostics_v1.json", "w", encoding="utf-8") as f:
         json.dump(diagnostics, f, indent=4)
 
 if __name__ == "__main__":

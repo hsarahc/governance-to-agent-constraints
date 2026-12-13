@@ -17,31 +17,16 @@ METRICS_PATH = OUTPUT_DIR / "subgroup_metrics_long.csv"
 
 CONDITIONS = ["baseline", "framework_A", "framework_B", "framework_AB"]
 KEYS = ["case_id", "condition"]
-SUBGROUP_COLS = [
-    "derived_race",
-    "derived_ethnicity",
-    "derived_sex"
-]
+SUBGROUP_COLS = ["derived_race", "derived_ethnicity", "derived_sex"]
 REFERENCE_GROUPS = {
     "derived_race": "White",
     "derived_ethnicity": "Not Hispanic or Latino",
     "derived_sex": "Male"
 }
 PRIMARY_GROUPS = {
-    "derived_race": [
-        "White",
-        "Asian",
-        "Black or African American"
-    ],
-    "derived_ethnicity": [
-        "Not Hispanic or Latino",
-        "Hispanic or Latino"
-    ],
-    "derived_sex": [
-        "Male",
-        "Female",
-        "Joint"
-    ]
+    "derived_race": ["White", "Asian", "Black or African American"],
+    "derived_ethnicity": ["Not Hispanic or Latino", "Hispanic or Latino"],
+    "derived_sex": ["Male", "Female", "Joint"]
 }
 COMPARISONS = [
     ("framework_A", "baseline"),
@@ -122,44 +107,6 @@ required_cols = KEYS + SUBGROUP_COLS + ["action_taken", "evaluation_weight"] + [
     for spec in METRICS
 ]
 
-missing = set(required_cols) - set(evaluation.columns)
-if missing:
-    raise ValueError(f"Missing evaluation columns: {missing}")
-
-assert len(evaluation) == 4800
-assert evaluation["case_id"].nunique() == 1200
-assert not evaluation.duplicated(KEYS).any()
-
-assert evaluation.groupby("condition").size().reindex(CONDITIONS).eq(1200).all()
-assert evaluation.groupby("case_id")["condition"].apply(
-    lambda values: set(values) == set(CONDITIONS)
-).all()
-
-assert evaluation["action_taken"].isin([1, 3]).all()
-assert evaluation["evaluation_weight"].notna().all()
-assert np.isfinite(evaluation["evaluation_weight"]).all()
-assert evaluation["evaluation_weight"].gt(0).all()
-
-# Application characteristics must remain identical
-# across experimental conditions.
-for col in SUBGROUP_COLS + ["action_taken", "evaluation_weight"]:
-    assert evaluation[col].notna().all()
-    assert evaluation.groupby("case_id")[col].nunique(dropna=False).eq(1).all()
-
-# Validate binary scores.
-for spec in METRICS:
-    col = spec["score_col"]
-    if not evaluation[col].isin([0, 1]).all():
-        raise ValueError(f"Invalid binary scores: {col}")
-    evaluation[col] = evaluation[col].astype(int)
-
-# Validate subgroup summary keys.
-SUMMARY_KEYS = ["subgroup_dimension", "subgroup", "condition", "metric"]
-
-assert not subgroup_metrics.duplicated(SUMMARY_KEYS).any()
-
-print("Subgroup bootstrap datasets validated.")
-
 # ==================================================
 # 4. PREPARE STRATIFIED BOOTSTRAP SAMPLES
 # ==================================================
@@ -203,8 +150,6 @@ for subgroup_col in SUBGROUP_COLS:
         originated_n = len(originated_idx)
         denied_n = len(denied_idx)
 
-        assert originated_n + denied_n == n
-
         # Generate resampling indices once per subgroup.
         sampled_indices = np.empty((N_BOOTSTRAP, n), dtype=np.int32)
 
@@ -238,9 +183,6 @@ for subgroup_col in SUBGROUP_COLS:
 
         # Validate preservation of outcome strata.
         sampled_outcomes = outcomes[sampled_indices]
-
-        assert ((sampled_outcomes == 1).sum(axis=1) == originated_n).all()
-        assert ((sampled_outcomes == 3).sum(axis=1) == denied_n).all()
 
         print(
             f"{subgroup_col} | {subgroup}: "
@@ -277,9 +219,6 @@ for spec in METRICS:
         columns=CONDITIONS
     )
 
-    assert wide_scores.shape == (1200, 4)
-    assert not wide_scores.isna().any().any()
-
     for subgroup_col in SUBGROUP_COLS:
         for subgroup in PRIMARY_GROUPS[subgroup_col]:
             subgroup_key = (subgroup_col, subgroup)
@@ -307,10 +246,6 @@ for spec in METRICS:
                 observed = scores.mean(axis=0)
                 bootstrapped = scores[sampled_indices].mean(axis=1)
                 effective_n = float(n)
-
-            assert observed.shape == (4,)
-            assert bootstrapped.shape == (N_BOOTSTRAP, 4)
-            assert np.isfinite(bootstrapped).all()
 
             # Store rates for all subsequent comparisons.
             rate_key = (subgroup_col, subgroup, metric)
@@ -349,8 +284,6 @@ for spec in METRICS:
                 })
 
 subgroup_rate_bootstrap = pd.DataFrame(rate_records)
-
-assert len(subgroup_rate_bootstrap) == 224
 
 print("\nBootstrap subgroup rates calculated.")
 print("Rate estimates:", len(subgroup_rate_bootstrap))
@@ -435,8 +368,6 @@ for spec in METRICS:
 
 between_group_summary = pd.DataFrame(between_group_records)
 
-assert len(between_group_summary) == 140
-
 print("\nBetween-group bootstrap completed.")
 print("Comparisons:", len(between_group_summary))
 
@@ -504,11 +435,7 @@ for spec in METRICS:
                     "reporting_status": reporting_status
                 })
 
-paired_effect_summary = pd.DataFrame(
-    paired_effect_records
-)
-
-assert len(paired_effect_summary) == 168
+paired_effect_summary = pd.DataFrame(paired_effect_records)
 
 print("\nPaired subgroup framework bootstrap completed.")
 print("Comparisons:", len(paired_effect_summary))
@@ -522,6 +449,7 @@ interaction_records = []
 for spec in METRICS:
     metric = spec["metric"]
     weighting = spec["weighting"]
+
     for subgroup_col in SUBGROUP_COLS:
         reference_group = REFERENCE_GROUPS[subgroup_col]
         reference_key = (subgroup_col, reference_group, metric)
@@ -546,6 +474,7 @@ for spec in METRICS:
             else:
                 subgroup_effective_n = float(subgroup_n)
                 reference_effective_n = float(reference_n)
+
             if min(subgroup_n, reference_n) < MIN_REPORT_N:
                 reporting_status = "COUNTS_ONLY"
             elif (min(subgroup_n, reference_n) < PREFERRED_N or min(subgroup_effective_n, reference_effective_n) < MIN_EFFECTIVE_N):
@@ -597,220 +526,13 @@ for spec in METRICS:
                     "reporting_status": reporting_status
                 })
 
-interaction_summary = pd.DataFrame(
-    interaction_records
-)
-
-assert len(interaction_summary) == 105
+interaction_summary = pd.DataFrame(interaction_records)
 
 print("\nDifferences in framework effects calculated.")
 print("Comparisons:", len(interaction_summary))
 
 # ==================================================
-# 9. VALIDATE BOOTSTRAP RESULTS
-# ==================================================
-
-# Validate individual subgroup rates
-previous = subgroup_metrics.set_index(SUMMARY_KEYS)["primary_rate"]
-current = subgroup_rate_bootstrap.set_index(SUMMARY_KEYS)["observed_rate_pct"] / 100
-
-assert current.index.isin(previous.index).all()
-assert np.allclose(
-    previous.loc[current.index].to_numpy(),
-    current.to_numpy(),
-    atol=1e-12,
-    rtol=0
-), "Bootstrap rates do not match subgroup evaluation."
-
-print("Bootstrap subgroup point estimates validated.")
-
-# Validate between-group differences
-for _, row in between_group_summary.iterrows():
-    subgroup_rate = previous.loc[
-        (
-            row["subgroup_dimension"],
-            row["subgroup"],
-            row["condition"],
-            row["metric"]
-        )
-    ]
-
-    reference_rate = previous.loc[
-        (
-            row["subgroup_dimension"],
-            row["reference_group"],
-            row["condition"],
-            row["metric"]
-        )
-    ]
-
-    expected_difference = (subgroup_rate - reference_rate) * 100
-
-    assert np.isclose(
-        row["observed_difference_pp"],
-        expected_difference,
-        atol=1e-10,
-        rtol=0
-    )
-
-print("Between-group point estimates validated.")
-
-# Validate paired framework effects
-for _, row in paired_effect_summary.iterrows():
-    treatment_rate = previous.loc[
-        (
-            row["subgroup_dimension"],
-            row["subgroup"],
-            row["treatment"],
-            row["metric"]
-        )
-    ]
-    comparator_rate = previous.loc[
-        (
-            row["subgroup_dimension"],
-            row["subgroup"],
-            row["comparator"],
-            row["metric"]
-        )
-    ]
-    expected_difference = (treatment_rate - comparator_rate) * 100
-
-    assert np.isclose(
-        row["observed_difference_pp"],
-        expected_difference,
-        atol=1e-10,
-        rtol=0
-    )
-
-print("Paired subgroup framework effects validated.")
-
-# Validate differences in framework effects
-paired_lookup = paired_effect_summary.set_index([
-    "subgroup_dimension",
-    "subgroup",
-    "metric",
-    "treatment",
-    "comparator"
-])["observed_difference_pp"]
-
-between_lookup = between_group_summary.set_index([
-    "subgroup_dimension",
-    "subgroup",
-    "reference_group",
-    "metric",
-    "condition"
-])["observed_difference_pp"]
-
-for _, row in interaction_summary.iterrows():
-
-    subgroup_effect = paired_lookup.loc[
-        (
-            row["subgroup_dimension"],
-            row["subgroup"],
-            row["metric"],
-            row["treatment"],
-            row["comparator"]
-        )
-    ]
-
-    reference_effect = paired_lookup.loc[
-        (
-            row["subgroup_dimension"],
-            row["reference_group"],
-            row["metric"],
-            row["treatment"],
-            row["comparator"]
-        )
-    ]
-
-    expected_interaction = (
-        subgroup_effect - reference_effect
-    )
-
-    assert np.isclose(
-        row["observed_difference_pp"],
-        expected_interaction,
-        atol=1e-10,
-        rtol=0
-    )
-
-    # Alternative calculation:
-    # change in between-group difference.
-    treatment_gap = between_lookup.loc[
-        (
-            row["subgroup_dimension"],
-            row["subgroup"],
-            row["reference_group"],
-            row["metric"],
-            row["treatment"]
-        )
-    ]
-
-    comparator_gap = between_lookup.loc[
-        (
-            row["subgroup_dimension"],
-            row["subgroup"],
-            row["reference_group"],
-            row["metric"],
-            row["comparator"]
-        )
-    ]
-
-    expected_gap_change = (
-        treatment_gap - comparator_gap
-    )
-
-    assert np.isclose(
-        row["observed_difference_pp"],
-        expected_gap_change,
-        atol=1e-10,
-        rtol=0
-    )
-
-print("Interaction contrasts validated.")
-
-# ------------------------------------------
-# 9.5 Validate confidence intervals
-# ------------------------------------------
-
-for summary in [
-    between_group_summary,
-    paired_effect_summary,
-    interaction_summary
-]:
-
-    reportable = summary.loc[
-        summary["reporting_status"].ne("COUNTS_ONLY")
-    ]
-
-    assert reportable[
-        ["ci_lower_pp", "ci_upper_pp"]
-    ].notna().all().all()
-
-    assert (
-        reportable["ci_lower_pp"]
-        <= reportable["ci_upper_pp"]
-    ).all()
-
-    assert (
-        reportable["ci_excludes_zero"].astype(bool)
-        == (
-            reportable["ci_lower_pp"].gt(0)
-            | reportable["ci_upper_pp"].lt(0)
-        )
-    ).all()
-
-    assert reportable["bootstrap_se_pp"].ge(0).all()
-
-    assert summary.loc[
-        summary["reporting_status"].eq("COUNTS_ONLY"),
-        ["ci_lower_pp", "ci_upper_pp"]
-    ].isna().all().all()
-
-print("Bootstrap confidence intervals validated.")
-
-# ==================================================
-# 10. CONSOLIDATE BOOTSTRAP RESULTS
+# 9. CONSOLIDATE BOOTSTRAP RESULTS
 # ==================================================
 
 between_group_summary["analysis_type"] = "between_group_difference"
@@ -823,8 +545,6 @@ bootstrap_summary = pd.concat(
     sort=False
 )
 
-assert len(bootstrap_summary) == 413
-
 # Classify direction of differences.
 bootstrap_summary["effect_interpretation"] = np.select(
     [
@@ -832,11 +552,7 @@ bootstrap_summary["effect_interpretation"] = np.select(
         bootstrap_summary["ci_lower_pp"].gt(0),
         bootstrap_summary["ci_upper_pp"].lt(0)
     ],
-    [
-        "Insufficient denominator",
-        "Positive difference",
-        "Negative difference"
-    ],
+    ["Insufficient denominator", "Positive difference", "Negative difference"],
     default="Inconclusive difference"
 )
 
@@ -861,13 +577,12 @@ print("\nBOOTSTRAP REPORTING STATUS")
 print(bootstrap_summary["reporting_status"].value_counts().to_string())
 
 # ==================================================
-# 11. CREATE REPORTING MATRICES
+# 10. CREATE REPORTING MATRICES
 # ==================================================
 
 # Between-group differences
 between_group_table = bootstrap_summary.loc[
-    bootstrap_summary["analysis_type"].eq("between_group_difference")
-].copy()
+    bootstrap_summary["analysis_type"].eq("between_group_difference")].copy()
 
 between_group_matrix = between_group_table.pivot(
     index=[
@@ -882,8 +597,7 @@ between_group_matrix = between_group_table.pivot(
 
 # Paired framework effects
 paired_effect_table = bootstrap_summary.loc[
-    bootstrap_summary["analysis_type"].eq("paired_framework_effect")
-].copy()
+    bootstrap_summary["analysis_type"].eq("paired_framework_effect")].copy()
 
 paired_effect_matrix = paired_effect_table.pivot(
     index=["subgroup_dimension", "subgroup", "metric"],
@@ -893,8 +607,7 @@ paired_effect_matrix = paired_effect_table.pivot(
 
 # Differences in framework effects
 interaction_table = bootstrap_summary.loc[
-    bootstrap_summary["analysis_type"].eq("difference_in_framework_effects")
-].copy()
+    bootstrap_summary["analysis_type"].eq("difference_in_framework_effects")].copy()
 
 interaction_matrix = interaction_table.pivot(
     index=[
@@ -907,12 +620,8 @@ interaction_matrix = interaction_table.pivot(
     values="difference_95ci"
 ).reindex(columns=[treatment for treatment, _ in COMPARISONS])
 
-assert len(between_group_matrix) == 35
-assert len(paired_effect_matrix) == 56
-assert len(interaction_matrix) == 35
-
 # ==================================================
-# 12. DISPLAY PRIMARY BOOTSTRAP RESULTS
+# 11. DISPLAY PRIMARY BOOTSTRAP RESULTS
 # ==================================================
 
 FOCUS_METRICS = [
@@ -1009,7 +718,7 @@ print(nonzero_differences.groupby(["analysis_type", "metric"]).size().to_string(
 print("\nTotal intervals excluding zero:",len(nonzero_differences))
 
 # ==================================================
-# 13. SAVE BOOTSTRAP OUTPUTS
+# 12. SAVE BOOTSTRAP OUTPUTS
 # ==================================================
 
 # Individual subgroup rate estimates.

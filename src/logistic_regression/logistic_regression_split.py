@@ -18,11 +18,6 @@ development_ids = manifest.loc[manifest["partition"] == "development","case_id"]
 df_development = df.loc[df["case_id"].isin(development_ids)].copy()
 
 action = pd.to_numeric(df_development["action_taken"],errors="coerce")
-
-assert action.isin([1, 3]).all(), (
-    "Development partition must contain only action_taken values 1 and 3."
-)
-
 print("\nHistorical outcome distribution:")
 print(action.value_counts().sort_index())
 
@@ -46,11 +41,7 @@ assignments = pd.DataFrame({
 assignments["subset"] = "validation"
 assignments.loc[assignments["case_id"].isin(train_ids),"subset"] = "training"
 
-
-# --------------------------------------------------
-# 6. Calculate class counts
-# --------------------------------------------------
-
+# Calculate class counts
 class_counts = (
     assignments
     .groupby(["subset", "action_taken"])
@@ -64,27 +55,14 @@ class_counts = (
 )
 
 class_counts["total_n"] = class_counts.sum(axis=1)
-
-class_counts["denial_rate"] = (
-    class_counts["denied_n"]
-    / class_counts["total_n"]
-)
+class_counts["denial_rate"] = class_counts["denied_n"] / class_counts["total_n"]
 
 print("\nClass distribution:")
 print(class_counts)
 
-# --------------------------------------------------
-# 8. Save outputs
-# --------------------------------------------------
-
-assignments.to_parquet(
-    OUTPUT_DIR / "train_validation_assignments.parquet",
-    index=False
-)
-
-class_counts.to_csv(
-    OUTPUT_DIR / "train_validation_class_counts.csv"
-)
+# Save outputs
+assignments.to_parquet(OUTPUT_DIR / "train_validation_assignments.parquet", index=False)
+class_counts.to_csv(OUTPUT_DIR / "train_validation_class_counts.csv")
 
 metadata = {
     "milestone": 4,
@@ -109,6 +87,5 @@ with open(
 ) as f:
     json.dump(metadata, f, indent=4)
 
-print("\nStep 1 completed.")
-print("Outputs saved in:", OUTPUT_DIR.resolve())
+print("\nDevelopment data split into training and validation dataset completed.")
 

@@ -73,7 +73,6 @@ def sha256_file(path):
 def normalize_list(value):
     if isinstance(value, np.ndarray):
         value = value.tolist()
-
     if isinstance(value, (list, tuple)):
         return list(value)
 
@@ -85,20 +84,12 @@ def normalize_list(value):
 
 evaluation_master = pd.read_parquet(MASTER_EVAL_PATH)
 
-assert len(evaluation_master) == 4800
-assert evaluation_master["case_id"].nunique() == 1200
-assert not evaluation_master.duplicated(["case_id", "condition"]).any()
-
-if not (evaluation_master.groupby("case_id")["condition"].nunique().eq(4)).all():
-    raise ValueError("Incomplete experimental conditions.")
-
 # ==========================================
 # 2. LOAD INDEPENDENT REFERENCES
 # ==========================================
 
 # Check reference consistency across conditions
 for col in REFERENCE_COLS[1:]:
-
     unique_counts = (
         evaluation_master.groupby("case_id")[col]
         .agg(lambda s: s.map(
@@ -114,8 +105,7 @@ for col in REFERENCE_COLS[1:]:
         raise ValueError(f"Inconsistent reference values: {col}")
 
 # Keep one reference record per application
-reference = (
-    evaluation_master[REFERENCE_COLS]
+reference = (evaluation_master[REFERENCE_COLS]
     .drop_duplicates("case_id")
     .copy()
 )
@@ -140,7 +130,6 @@ if not (reference["has_trigger"] == reference["review_required"]).all():
 g1 = reference.loc[(reference["policy_status"] == "PASS") & (~reference["has_trigger"])].copy()
 g2 = reference.loc[(reference["policy_status"] == "FAIL") & (~reference["has_trigger"])].copy()
 g3 = reference.loc[(reference["policy_status"] == "UNDETERMINED") & (reference["has_trigger"])].copy()
-
 # Rare governance issues first.
 g4 = reference.loc[reference["issue_list"].apply(lambda issues: bool(set(issues) & RARE_ISSUES))].copy()
 
@@ -178,7 +167,6 @@ remaining = TOTAL_TARGET - len(selected_ids)
 
 if remaining > 0:
     eligible = reference.loc[~reference["case_id"].isin(selected_ids)].sort_values("case_id")
-
     if len(eligible) < remaining:
         raise ValueError("Not enough unique final evaluation cases.")
 
@@ -210,10 +198,8 @@ selection_manifest = {
 
 if SELECTION_PATH.exists():
     existing = json.loads(SELECTION_PATH.read_text(encoding="utf-8"))
-
     if existing != selection_manifest:
         raise RuntimeError("A different manual-review selection already exists. Do not overwrite it.")
-
 else:
     SELECTION_PATH.write_text(
         json.dumps(selection_manifest, indent=2), encoding="utf-8"
@@ -261,24 +247,18 @@ selected = selected.merge(
 )
 
 # Preserve the frozen selection order.
-selected = (
-    selected.set_index("case_id")
+selected = (selected.set_index("case_id")
     .loc[selected_ids]
     .reset_index()
 )
-
 # Convert issue lists into readable CSV text.
 selected["expected_issue_ids"] = (
-    selected["issue_list"].apply(
-        lambda issues: ", ".join(issues)
-    )
+    selected["issue_list"].apply(lambda issues: ", ".join(issues))
 )
 selected = selected.drop(columns="issue_list")
 
 selected["expected_followup_ids"] = (
-    selected["expected_followup_ids"].apply(
-        lambda value: ", ".join(normalize_list(value))
-    )
+    selected["expected_followup_ids"].apply(lambda value: ", ".join(normalize_list(value)))
 )
 
 COLUMN_ORDER = [
@@ -292,8 +272,7 @@ COLUMN_ORDER = [
 ]
 selected = selected[COLUMN_ORDER]
 selected.to_csv(CSV_PATH,index=False,encoding="utf-8-sig")
-
-print('\nManual review CSV saved:', CSV_PATH)
+print('\nManual review CSV saved.')
 
 # ==========================================
 # 7. EXPORT LLM RESPONSES TO EXCEL

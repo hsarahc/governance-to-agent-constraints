@@ -6,7 +6,6 @@ from datetime import datetime, timezone
 
 
 DEFAULT_LOG_PATH = Path("outputs/final_evaluation/final_attempts_v1.jsonl")
-
 CONDITIONS = ["baseline", "framework_A", "framework_B", "framework_AB"]
 
 def attempt_key(record):
@@ -28,7 +27,6 @@ def load_attempts(log_path=DEFAULT_LOG_PATH):
 
     with log_path.open("r", encoding="utf-8") as f:
         for line_number, line in enumerate(f, start=1):
-
             if not line.strip():
                 continue
 
@@ -75,8 +73,7 @@ def make_attempt_record(
     if (messages[0].get("role") != "system" or messages[1].get("role") != "user"):
         raise ValueError("Unexpected message roles.")
 
-    valid = (
-        inference_result["structurally_valid"]
+    valid = (inference_result["structurally_valid"]
         and inference_result["error_type"] is None
         and inference_result["finish_reason"] == "stop"
     )
@@ -130,16 +127,11 @@ def append_attempt(record, log_path=DEFAULT_LOG_PATH):
 
     # Validate record identity.
     attempt_key(record)
-
     # Ensure the record is JSON-compatible.
     line = json.dumps(record, ensure_ascii=False, allow_nan=False)
 
     # Append and synchronize immediately.
-    with log_path.open(
-        "a",
-        encoding="utf-8"
-    ) as f:
-
+    with log_path.open("a", encoding="utf-8") as f:
         f.write(line + "\n")
         f.flush()
         os.fsync(f.fileno())

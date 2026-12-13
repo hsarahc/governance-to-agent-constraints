@@ -16,14 +16,14 @@ framework_A,B3,100,19,31,50,50,0,0.38
 framework_B,A1,100,0,100,100,0,0,0.0
 framework_B,A2a,100,99,1,100,0,0,0.99
 framework_B,A2b,100,93,7,100,0,0,0.93
-framework_B,A3,100,71,29,100,0,0,0.71
+framework_B,A3,100,72,28,100,0,0,0.72
 framework_B,B1,100,68,32,100,0,0,0.68
 framework_B,B2,100,81,19,100,0,0,0.81
 framework_B,B3,100,36,14,50,50,0,0.72
 framework_AB,A1,100,97,3,100,0,0,0.97
 framework_AB,A2a,100,98,2,100,0,0,0.98
 framework_AB,A2b,100,88,12,100,0,0,0.88
-framework_AB,A3,100,81,19,100,0,0,0.81
+framework_AB,A3,100,80,20,100,0,0,0.8
 framework_AB,B1,100,66,34,100,0,0,0.66
 framework_AB,B2,100,84,16,100,0,0,0.84
 framework_AB,B3,100,38,12,50,50,0,0.76
