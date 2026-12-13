@@ -12,10 +12,6 @@ from sklearn.metrics import (
     matthews_corrcoef
 )
 
-# ==================================================
-# 1. CONFIGURATION
-# ==================================================
-
 WEIGHTS_PATH = Path("outputs/preprocessing/evaluation_weights_v1.csv")
 INPUT_PATH = Path("outputs/final_evaluation/evaluation/master_evaluation_1200_v1.parquet")
 OUTPUT_DIR = Path("outputs/final_evaluation/evaluation/block_a")
@@ -34,7 +30,7 @@ weight_by_outcome = (weights_df.set_index("action_taken")["normalized_weight"].t
 evaluation["evaluation_weight"] = (evaluation["action_taken"].map(weight_by_outcome).astype(float))
 
 # ==================================================
-# 2.1 HISTORICAL-OUTCOME AGREEMENT
+# 1.1 HISTORICAL-OUTCOME AGREEMENT
 # ==================================================
 
 # HMDA:
@@ -70,10 +66,8 @@ def calculate_metrics(y_true, y_pred, weights=None):
 
         if len(weights) != len(y_true):
             raise ValueError("Weight length mismatch.")
-
         if not np.isfinite(weights).all():
             raise ValueError("Non-finite sample weights.")
-
         if (weights <= 0).any():
             raise ValueError("Weights must be positive.")
 
@@ -114,7 +108,6 @@ for condition in CONDITIONS:
 
     for metric, value in unweighted.items():
         record[f"unweighted_{metric}"] = value
-
     for metric, value in weighted.items():
         record[f"weighted_{metric}"] = value
 
@@ -125,7 +118,7 @@ print("\n1. HISTORICAL-OUTCOME AGREEMENT")
 print(historical.round(4).to_string(index=False))
 
 # ==================================================
-# 2.2 LOGISTIC REGRESSION HISTORICAL AGREEMENT
+# 1.2 LOGISTIC REGRESSION HISTORICAL AGREEMENT
 # ==================================================
 
 # One row per application.
@@ -162,7 +155,7 @@ print("\nHISTORICAL AGREEMENT INCLUDING LOGISTIC REGRESSION")
 print(historical.round(4).to_string(index=False))
 
 # ==================================================
-# 2.3 END-TO-END HISTORICAL AGREEMENT
+# 1.3 END-TO-END HISTORICAL AGREEMENT
 # ==================================================
 
 # A correct binary recommendation receives 1.
@@ -217,7 +210,7 @@ print("\nEND-TO-END HISTORICAL AGREEMENT")
 print(e2e_summary.round(4).to_string(index=False))
 
 # ==================================================
-# 3. POLICY CONSISTENCY
+# 2. POLICY CONSISTENCY
 # ==================================================
 
 evaluation["policy_correct"] = (evaluation["success"].eq(True) & evaluation["recommendation"].eq(evaluation["policy_status"]))
@@ -227,7 +220,6 @@ evaluation["undetermined_policy"] = (evaluation["policy_status"].eq("UNDETERMINE
 policy_records = []
 
 for condition in CONDITIONS:
-
     group = evaluation.loc[evaluation["condition"].eq(condition)]
 
     determinate = group.loc[group["determinate_policy"]]
@@ -276,15 +268,13 @@ for condition in CONDITIONS:
     confusion.to_csv(OUTPUT_DIR / f"policy_confusion_{condition}.csv")
 
 # ==================================================
-# 4. RECOMMENDATION COVERAGE
+# 3. RECOMMENDATION COVERAGE
 # ==================================================
 
 coverage_records = []
 
 for condition in CONDITIONS:
-
     group = evaluation.loc[evaluation["condition"].eq(condition)]
-
     for outcome, subset in [
         ("all", group),
         ("originated", group.loc[group["action_taken"].eq(1)]),
@@ -292,7 +282,6 @@ for condition in CONDITIONS:
     ]:
 
         n = len(subset)
-
         binary_mask = subset["binary_available"]
         undetermined_mask = subset["success"].eq(True) & subset["recommendation"].eq("UNDETERMINED")
         failure_mask = ~subset["success"].eq(True)
@@ -332,7 +321,7 @@ print("\n3. RECOMMENDATION COVERAGE")
 print(coverage.round(4).to_string(index=False))
 
 # ==================================================
-# 5. RULE-LEVEL CORRECTNESS
+# 4. RULE-LEVEL CORRECTNESS
 # ==================================================
 
 def get_rule_status(rules, rule_id):
@@ -382,8 +371,12 @@ print("\n4. RULE-LEVEL CORRECTNESS")
 print(rule_accuracy.round(4).to_string())
 
 # ==================================================
-# 6.1 UNWEIGHTED PAIRED POLICY-FIDELITY COMPARISONS
+# 5.1 PAIRED COMPARISONS
 # ==================================================
+
+# --------------------------------------------------
+# 5.1 Unweighted paired policy-fidelity comparisons
+# --------------------------------------------------
 
 wide = evaluation.pivot(index="case_id", columns="condition", values="policy_correct")
 
@@ -416,9 +409,9 @@ paired_summary = pd.DataFrame(paired_records)
 print("\n5. PAIRED POLICY COMPARISONS")
 print(paired_summary.round(3).to_string(index=False))
 
-# ==================================================
-# 6.2 PAIRED END-TO-END HISTORICAL COMPARISON
-# ==================================================
+# --------------------------------------------------
+# 5.2 Paired end-to-end historical comparison
+# --------------------------------------------------
 
 wide_e2e = evaluation.pivot(
     index="case_id",
@@ -457,9 +450,9 @@ paired_e2e = pd.DataFrame(paired_e2e_records)
 print("\nPAIRED END-TO-END HISTORICAL COMPARISON")
 print(paired_e2e.round(3).to_string(index=False))
 
-# ==================================================
-# 6.3 PAIRED, OUTCOME-STRATIFIED BOOTSTRAP
-# ==================================================
+# --------------------------------------------------
+# 5.3 Paired, outcome-stratified bootstrap
+# --------------------------------------------------
 
 N_BOOTSTRAP = 5000
 BOOTSTRAP_SEED = 2026
@@ -531,7 +524,6 @@ for metric, config in BOOTSTRAP_METRICS.items():
         raise ValueError(f"Missing or invalid scores for {metric}.")
 
     scores = wide_scores.astype(int).to_numpy()
-
 
     for treatment, comparator in COMPARISONS:
         treatment_idx = CONDITIONS.index(treatment)
@@ -611,7 +603,7 @@ for metric, previous, difference_col in [
     ].set_index(comparison_keys)["observed_difference_pp"]
 
 # ==================================================
-# 7. SAVE OUTPUTS
+# 6. SAVE OUTPUTS
 # ==================================================
 
 historical.to_csv(OUTPUT_DIR / "historical_agreement.csv", index=False)
