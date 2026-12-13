@@ -16,7 +16,6 @@ CONDITIONS = ["baseline", "framework_A", "framework_B", "framework_AB"]
 RULE_IDS = ["CP-01", "CP-02", "CP-03", "CP-04", "CP-05", "CP-06"]
 STATUSES = ["PASS", "FAIL", "UNDETERMINED"]
 
-
 # ==================================================
 # 2. LOAD ATTEMPT-LEVEL RECORDS
 # ==================================================
@@ -37,7 +36,6 @@ assert attempts["condition"].isin(CONDITIONS).all()
 
 print("Total recorded attempts:", len(attempts))
 
-
 # ==================================================
 # 3. SELECT ONE ATTEMPT PER ASSESSMENT
 # ==================================================
@@ -56,7 +54,6 @@ selected = (
     .drop_duplicates(assessment_key, keep="last")
     .copy()
 )
-
 
 # ==================================================
 # 4. EXTRACT STRUCTURED OUTPUT FIELDS
@@ -89,7 +86,6 @@ for field in FIELDS:
 # Do not assign substantive recommendations to failed outputs.
 selected.loc[~selected["success"], "recommendation"] = None
 selected = selected.drop(columns=["success_priority"])
-
 
 # ==================================================
 # 5. VALIDATE AND SAVE

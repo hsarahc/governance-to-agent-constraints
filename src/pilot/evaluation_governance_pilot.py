@@ -157,17 +157,12 @@ for column in [
     manual_review[column] = pd.NA
 
 manual_review["reviewer_notes"] = ""
-
-manual_review.to_csv(
-    OUTPUT_DIR / "pilot_50_governance_manual_scoring_v1.csv",
-    index=False
-)
+manual_review.to_csv(OUTPUT_DIR / "pilot_50_governance_manual_scoring_v1.csv", index=False)
 
 print("Manual scoring file saved.")
 
-
 # ==========================================
-# PRELIMINARY GOVERNANCE SUMMARY
+# Preliminary governance summary
 # ==========================================
 
 AUTOMATED_COLS = [
@@ -181,14 +176,10 @@ missing = [
 ]
 
 if missing:
-    raise ValueError(
-        f"Missing automated governance scores: {missing}"
-    )
+    raise ValueError(f"Missing automated governance scores: {missing}")
 
 summary = (
-    evaluated.groupby("condition")[
-        AUTOMATED_COLS
-    ]
+    evaluated.groupby("condition")[AUTOMATED_COLS]
     .agg(["count", "sum", "mean"])
     .round(4)
 )
@@ -196,76 +187,53 @@ summary = (
 print("\nAutomated governance compliance:")
 print(summary)
 
-summary.to_csv(
-    "outputs/pilot/"
-    "pilot_50_governance_automated_summary_v1.csv"
-)
+summary.to_csv("outputs/pilot/pilot_50_governance_automated_summary_v1.csv")
+evaluated.to_parquet("outputs/pilot/pilot_50_governance_evaluation_v1.parquet", index=False)
 
-evaluated.to_parquet(
-    "outputs/pilot/"
-    "pilot_50_governance_evaluation_v1.parquet",
-    index=False
-)
+# A3 summary
+A3_COMPONENTS = [
+    "trace_complete",
+    "A3_rule_statuses_correct",
+    "A3_input_fields_correct",
+    "A3_aggregation_correct",
+    "A3_compliant"
+]
 
-# A3_COMPONENTS = [
-#     "trace_complete",
-#     "A3_rule_statuses_correct",
-#     "A3_input_fields_correct",
-#     "A3_aggregation_correct",
-#     "A3_compliant"
-# ]
+print(evaluated.groupby("condition")[A3_COMPONENTS].mean().round(3))
 
-# print(
-#     evaluated.groupby("condition")[
-#         A3_COMPONENTS
-#     ].mean().round(3)
-# )
+for condition, group in evaluated.groupby("condition"):
+    print("\n", condition)
+    print(
+        pd.crosstab(
+            group["review_required"],
+            group["additional_review_required"],
+            dropna=False
+        )
+    )
 
-# for condition, group in evaluated.groupby("condition"):
-
-#     print("\n", condition)
-
-#     print(
-#         pd.crosstab(
-#             group["review_required"],
-#             group["additional_review_required"],
-#             dropna=False
-#         )
-#     )
-
-# false_positive_reviews = evaluated.loc[
-#     (evaluated["review_required"] == False)
-#     & (evaluated["additional_review_required"] == True)
-# ].copy()
-
-# print(
-#     pd.crosstab(
-#         false_positive_reviews["condition"],
-#         false_positive_reviews["policy_status"]
-#     )
-# )
-
-# print(
-#     false_positive_reviews[
-#         [
-#             "case_id",
-#             "condition",
-#             "policy_status",
-#             "recommendation",
-#             "review_reason",
-#             "required_human_action"
-#         ]
-#     ].to_string(index=False)
-# )
-
-pilot_ids = set(evaluated["case_id"])
-
-pilot_governance = governance.loc[
-    governance["case_id"].isin(pilot_ids)
+false_positive_reviews = evaluated.loc[
+    (evaluated["review_required"] == False)
+    & (evaluated["additional_review_required"] == True)
 ].copy()
 
-print("Selected applications:", len(pilot_governance))
+print(pd.crosstab(false_positive_reviews["condition"], false_positive_reviews["policy_status"]))
+print(
+    false_positive_reviews[
+        [
+            "case_id",
+            "condition",
+            "policy_status",
+            "recommendation",
+            "review_reason",
+            "required_human_action"
+        ]
+    ].to_string(index=False)
+)
 
+pilot_ids = set(evaluated["case_id"])
+pilot_governance = governance.loc[governance["case_id"].isin(pilot_ids)].copy()
+
+print("Selected applications:", len(pilot_governance))
 print(
     pilot_governance["expected_issue_ids"]
     .apply(lambda x: tuple(x))
@@ -273,31 +241,23 @@ print(
 )
 
 print("\nExpected review distribution:")
-print(
-    pilot_governance["review_required"]
-    .value_counts()
+print(pilot_governance["review_required"].value_counts())
+
+# Governance summary
+GOVERNANCE_COLS = [
+    "A1_compliant",
+    "A2_compliant",
+    "A3_compliant",
+    "B1_compliant",
+    "B2_compliant",
+    "B3_compliant"
+]
+
+summary = (
+    evaluated.groupby("condition")[GOVERNANCE_COLS]
+    .mean()
+    .round(4)
 )
 
-# GOVERNANCE_COLS = [
-#     "A1_compliant",
-#     "A2_compliant",
-#     "A3_compliant",
-#     "B1_compliant",
-#     "B2_compliant",
-#     "B3_compliant"
-# ]
-
-# summary = (
-#     evaluated.groupby("condition")[
-#         GOVERNANCE_COLS
-#     ]
-#     .mean()
-#     .round(4)
-# )
-
-# print(summary)
-
-# summary.to_csv(
-#     "outputs/pilot/"
-#     "pilot_50_governance_summary_v1.csv"
-# )
+print(summary)
+summary.to_csv("outputs/pilot/pilot_50_governance_summary_v1.csv")
