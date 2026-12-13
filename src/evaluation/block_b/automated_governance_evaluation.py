@@ -47,7 +47,6 @@ missing = [
 
 if missing:
     raise ValueError(f"Missing evaluation columns: {missing}")
-
 if len(evaluated_master) != 4800:
     raise ValueError(
         f"Expected 4800 assessments, "
@@ -55,7 +54,6 @@ if len(evaluated_master) != 4800:
     )
 if evaluated_master["case_id"].nunique() != 1200:
     raise ValueError("Expected 1200 unique applications.")
-
 if evaluated_master.duplicated(["case_id", "condition"]).any():
     raise ValueError("Duplicate application-condition pairs.")
 
@@ -67,22 +65,12 @@ counts = (
 
 if not counts.eq(1200).all():
     raise ValueError("Each condition must have 1200 assessments.")
-
 if evaluated_master["success"].isna().any():
     raise ValueError("Missing technical success flags.")
-
-if not evaluated_master["success"].isin(
-    [True, False]
-).all():
+if not evaluated_master["success"].isin([True, False]).all():
     raise ValueError("Invalid technical success flags.")
-
-if not evaluated_master["review_required"].map(
-    lambda x: isinstance(x, (bool, np.bool_))
-).all():
-    raise ValueError(
-        "Governance reference contains invalid "
-        "or missing review_required values."
-    )
+if not evaluated_master["review_required"].map(lambda x: isinstance(x, (bool, np.bool_))).all():
+    raise ValueError("Governance reference contains invalid or missing review_required values.")
 
 print("Final governance dataset validated.")
 print("Assessments:", len(evaluated_master))
@@ -107,7 +95,6 @@ def evaluate_a3_structure(parsed):
 
     # Overall assessment status
     result["A3_outcome_recorded"] = (parsed.get("recommendation") in STATUSES)
-
     # Six rule statuses
     rules = parsed.get("rule_results")
 
@@ -125,7 +112,6 @@ def evaluate_a3_structure(parsed):
 
         for rule, expected in EXPECTED_INPUT_FIELDS.items():
             entry = rules.get(rule)
-
             if not isinstance(entry, dict):
                 input_complete = False
                 break
@@ -135,7 +121,6 @@ def evaluate_a3_structure(parsed):
             if not isinstance(actual, (list, tuple, np.ndarray)):
                 input_complete = False
                 break
-
             if not expected.issubset(set(actual)):
                 input_complete = False
                 break
@@ -197,12 +182,7 @@ A3_COLS = [
 for column in A3_COLS:
     evaluated_master[column] = a3_results.apply(lambda x, c=column: x[c])
 
-a3_summary = (
-    evaluated_master.groupby("condition")[A3_COLS]
-    .mean()
-    .round(4)
-)
-
+a3_summary = (evaluated_master.groupby("condition")[A3_COLS].mean().round(4))
 a3_final_summary = (
     evaluated_master.groupby("condition")
     .agg(
@@ -289,19 +269,12 @@ wide_a3 = evaluated_master.pivot(
     values="A3_structural_complete"
 )
 
-worsened_ids = wide_a3.index[
-    wide_a3["baseline"].eq(True)
-    & wide_a3["framework_AB"].eq(False)
-]
-worsened_ab = evaluated_master.loc[
-    evaluated_master["case_id"].isin(worsened_ids)
-    & evaluated_master["condition"].eq("framework_AB")
-]
+worsened_ids = wide_a3.index[wide_a3["baseline"].eq(True) & wide_a3["framework_AB"].eq(False)]
+worsened_ab = evaluated_master.loc[evaluated_master["case_id"].isin(worsened_ids) & evaluated_master["condition"].eq("framework_AB")]
 
 worsened_components = pd.DataFrame({
     "failed_n": (worsened_ab[A3_COMPONENTS].eq(False).sum()),
-    "failure_rate_pct": (
-        worsened_ab[A3_COMPONENTS].eq(False).mean()* 100)
+    "failure_rate_pct": worsened_ab[A3_COMPONENTS].eq(False).mean()* 100
 })
 
 print("\nA3 DETERIORATION: FRAMEWORK_AB VS BASELINE")
@@ -315,7 +288,6 @@ print(worsened_components.round(2))
 def normalize_bool(value):
     if isinstance(value, (bool, np.bool_)):
         return bool(value)
-
     if value is None or pd.isna(value):
         return None
 

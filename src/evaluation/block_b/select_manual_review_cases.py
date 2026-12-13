@@ -8,9 +8,6 @@ from openpyxl.styles import Font, PatternFill, Alignment
 import pandas as pd
 import numpy as np
 
-
-SEED = 2026
-
 BASE_DIR = Path("outputs/final_evaluation/evaluation")
 MASTER_PATH = Path("data/processed/hmda_master_v1.parquet")
 MASTER_EVAL_PATH = (BASE_DIR / "master_evaluation_1200_v1.parquet")
@@ -26,6 +23,7 @@ SCORING_PATH = (OUTPUT_DIR / "final_100_manual_scores.xlsx")
 CONDITIONS = ["baseline", "framework_A", "framework_B", "framework_AB"]
 RARE_ISSUES = {"GOV-01", "GOV-03", "GOV-04", "GOV-05", "GOV-06", "GOV-07"}
 
+SEED = 2026
 TARGET_PER_GROUP = 25
 TOTAL_TARGET = 100
 
@@ -105,14 +103,10 @@ for col in REFERENCE_COLS[1:]:
         raise ValueError(f"Inconsistent reference values: {col}")
 
 # Keep one reference record per application
-reference = (evaluation_master[REFERENCE_COLS]
-    .drop_duplicates("case_id")
-    .copy()
-)
+reference = (evaluation_master[REFERENCE_COLS].drop_duplicates("case_id").copy())
 
 if not reference["policy_status"].isin(["PASS", "FAIL", "UNDETERMINED"]).all():
     raise ValueError("Invalid policy reference status.")
-
 if not reference["review_required"].map(lambda x: isinstance(x, (bool, np.bool_))).all():
     raise ValueError("Invalid governance review reference.")
 
@@ -142,7 +136,6 @@ selection_records = []
 shortfalls = {}
 
 def select_from_group(group, group_name, target, seed):
-
     eligible = group.loc[~group["case_id"].isin(selected_ids)].sort_values("case_id")
     n = min(target, len(eligible))
     sampled = eligible.sample(n=n, random_state=seed)
@@ -201,9 +194,7 @@ if SELECTION_PATH.exists():
     if existing != selection_manifest:
         raise RuntimeError("A different manual-review selection already exists. Do not overwrite it.")
 else:
-    SELECTION_PATH.write_text(
-        json.dumps(selection_manifest, indent=2), encoding="utf-8"
-    )
+    SELECTION_PATH.write_text(json.dumps(selection_manifest, indent=2), encoding="utf-8")
 
 # ==========================================
 # 5. VALIDATE SELECTION

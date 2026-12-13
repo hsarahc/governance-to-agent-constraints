@@ -149,9 +149,7 @@ print("\nAll bootstrap point estimates validated.")
 
 # Add readable comparison labels.
 bootstrap_summary["comparison"] = (
-    bootstrap_summary["treatment"]
-    + " vs "
-    + bootstrap_summary["comparator"]
+    bootstrap_summary["treatment"] + " vs " + bootstrap_summary["comparator"]
 )
 
 # Format point estimate and confidence interval.

@@ -4,7 +4,6 @@ import pandas as pd
 import numpy as np
 from sklearn.metrics import cohen_kappa_score
 
-
 BASE_DIR = Path("outputs/final_evaluation/evaluation")
 OUTPUT_DIR = BASE_DIR / "block_b"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -50,7 +49,6 @@ CONDITION_MAP = {
 # ==================================================
 
 auto_evaluated = pd.read_parquet(AUTOMATED_PATH)
-
 
 required_automated = KEY_COLS + [
     "A3_structural_complete", "B2_correct", "review_required",

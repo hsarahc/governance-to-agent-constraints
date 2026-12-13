@@ -4,17 +4,12 @@ import json
 import pandas as pd
 import numpy as np
 
-# ==================================================
-# 1. CONFIGURATION
-# ==================================================
-
 OUTPUT_DIR = Path("outputs/final_evaluation/evaluation/block_b")
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
 AUTOMATED_PATH = OUTPUT_DIR / "automated_evaluation_1200.parquet"
 MANUAL_PATH = OUTPUT_DIR / "final_100_manual_automated_agreement.csv"
 SELECTION_PATH = OUTPUT_DIR / "manual_review" / "final_100_manual_review_case_ids.json"
-
 
 CONDITIONS = ["baseline", "framework_A", "framework_B", "framework_AB"]
 INDICATORS = ["A1", "A2a", "A2b", "A3", "B1", "B2", "B3"]
@@ -36,7 +31,7 @@ CI_LEVEL = 0.95
 rng = np.random.default_rng(BOOTSTRAP_SEED)
 
 # ==================================================
-# 2. LOAD EVALUATION DATA
+# 1. LOAD EVALUATION DATA
 # ==================================================
 
 auto_evaluated = pd.read_parquet(AUTOMATED_PATH)
@@ -52,7 +47,7 @@ manual = manual.merge(
 )
 
 # ==================================================
-# 3. PAIRED STRATIFIED BOOTSTRAP
+# 2. PAIRED STRATIFIED BOOTSTRAP
 # ==================================================
 
 bootstrap_results = []
@@ -174,7 +169,7 @@ print("\nPAIRED STRATIFIED BOOTSTRAP")
 print(bootstrap_summary.round(3).to_string(index=False))
 
 # ==================================================
-# 4. SAVE OUTPUTS
+# 3. SAVE OUTPUTS
 # ==================================================
 
 bootstrap_summary.to_csv(OUTPUT_DIR / "paired_governance_bootstrap_95ci.csv", index=False)

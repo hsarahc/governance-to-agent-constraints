@@ -331,7 +331,6 @@ coverage = pd.DataFrame(coverage_records)
 print("\n3. RECOMMENDATION COVERAGE")
 print(coverage.round(4).to_string(index=False))
 
-
 # ==================================================
 # 5. RULE-LEVEL CORRECTNESS
 # ==================================================
@@ -633,6 +632,3 @@ bootstrap_summary.loc[bootstrap_summary["metric"].eq("historical_agreement")].to
     OUTPUT_DIR / "paired_e2e_bootstrap_95ci.csv",
     index=False
 )
-
-print("\nBlock A evaluation completed.")
-print("Outputs saved to:", OUTPUT_DIR)
