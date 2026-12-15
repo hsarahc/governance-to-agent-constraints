@@ -1,4 +1,12 @@
 
+"""
+This script is retained for documentation purposes and reflects an earlier stage of 
+the experimental development.
+
+It references intermediate artifacts from the original pilot workflow that are no longer 
+available in the current repository. Therefore, the execution is not supported.
+"""
+
 import pandas as pd
 import numpy as np
 
